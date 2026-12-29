@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- Astro weather v2.6 web : built 29 Dec 2026 : needs internet for the forecast -->
+<!-- Astro weather v2.7 web : built 29 Dec 2026 : needs internet for the forecast -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="v2.6 web">
+<meta name="version" content="v2.7 web">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -207,7 +207,7 @@ table.hours tr.xr th.r,table.hours tr.xr th.r .key,table.hours tr.hd th.xc{color
 <header class="top">
   <div>
     <h1>Astro weather</h1>
-    <p><span id="loc-line"></span> · v2.6 web · times are 24-hour, local to the place</p>
+    <p><span id="loc-line"></span> · v2.7 web · times are 24-hour, local to the place</p>
   </div>
   <div class="top-actions">
     <span class="sizer" role="group" aria-label="Size of everything on the page"><button type="button" class="btn" id="size-down" aria-label="Make everything smaller">A−</button><span id="size-val" aria-live="polite">80%</span><button type="button" class="btn" id="size-up" aria-label="Make everything bigger">A+</button></span>
@@ -266,7 +266,7 @@ table.hours tr.xr th.r,table.hours tr.xr th.r .key,table.hours tr.hd th.xc{color
     <span><i class="missk"></i>White line: misses your Go number</span>
     <span>Point at a number for a crosshair along its row and hour. Click or tap the number to keep the crosshair there; click it again to let go.</span>
     <span>Hover over a row name, or tap it, for what it means and how to use it.</span>
-    <span>Sun height is green while it is fully dark and red when it is not. Dimmed hours are not fully dark, so they get no rating. Seeing and transparency are estimates, explained at the bottom.</span>
+    <span>Sun altitude is green while it is fully dark and red when it is not. Dimmed hours are not fully dark, so they get no rating. Seeing and transparency are estimates, explained at the bottom.</span>
   </div>
 </section>
 
@@ -329,12 +329,12 @@ var KEY = {
   'Jet stream mph': ['Wind speed about 34,000 feet up, where the jet stream flows.', 'A fast jet overhead churns the air and makes stars boil. It is the main thing behind the Seeing row. Under 50 mph is good, and over 120 is bad.', 'Nearly full green up to 50 mph, yellow near 95, full red at 140 and up.'],
   'Seeing (estimate)': ['How steady the air is, which sets how sharp stars and fine detail come out. This is estimated from the jet stream speed, not measured.', 'It matters most for planets, the Moon and small targets such as planetary nebulas. Big faint nebulas care much less. Compare it with the Seeing row on the 7Timer chart below.', 'The same as the jet stream row.'],
   'Transparency (estimate)': ['How clear the air is, which sets how well faint things show. This is estimated from forecast haze, smoke and dust and from the water vapor overhead.', 'It matters most for faint galaxies and nebulas. Bright clusters and planets do fine on a poor night. Compare it with the Transparency row on the 7Timer chart below.', 'Green for Excellent and Good, yellow for Fair, red for Poor.'],
-  'Sun height °': ['How far the Sun is above or below the horizon at that hour. A minus number is below.', 'Green is astronomical darkness: the Sun is 18° or more below the horizon. Red is any hour outside that, after astronomical sunrise or before darkness begins in the evening. If you change “Fully dark means the Sun is”, this row follows it.'],
+  'Sun altitude °': ['The Sun’s altitude: its angle above the horizon at that hour. A minus number means it is below the horizon.', 'Green is astronomical darkness: the Sun is 18° or more below the horizon. Red is any hour outside that, after astronomical sunrise or before darkness begins in the evening. If you change “Fully dark means the Sun is”, this row follows it.'],
   'Moon phase': ['The Moon’s phase that night, with a small drawing of how it looks from here.', 'Waxing means it is getting fuller each night and is up in the evening. Waning means it is getting smaller and rises later each night, which leaves the evening dark. The best stretch of the month is the week or so on either side of new Moon.'],
-  'Moon lit %': ['How full the Moon is: the share of its face that is lit. 0% is new Moon and 100% is full.', 'A bright Moon washes out faint targets. It only counts against a Go while the Moon is above the height in your “Ignore the Moon” box.', 'Full green whenever the Moon is down or under your “Ignore the Moon” height. While it is up: nearly full green to 10% lit, yellow near 45%, full red at 80% and up.'],
-  'Moon height °': ['How high the Moon is above the horizon. “down” means it has set or not yet risen.', 'Hours with the Moon down are the darkest. A low Moon does far less harm than a high one.', 'Full green when the Moon is down. It moves toward red as the Moon climbs, but never further than how brightly lit the Moon is.']
+  'Moon lit %': ['How full the Moon is: the share of its face that is lit. 0% is new Moon and 100% is full.', 'A bright Moon washes out faint targets. It only counts against a Go while the Moon is above the altitude in your “Ignore the Moon” box.', 'Full green whenever the Moon is down or under the altitude in your “Ignore the Moon” box. While it is up: nearly full green to 10% lit, yellow near 45%, full red at 80% and up.'],
+  'Moon altitude °': ['The Moon’s altitude: its angle above the horizon, where 90° is straight overhead. “down” means it has set or not yet risen.', 'Hours with the Moon down are the darkest. A low Moon does far less harm than a high one.', 'Full green when the Moon is down. It moves toward red as the Moon climbs, but never further than how brightly lit the Moon is.']
 };
-var ROWSHORT = {'Cloud used for rating %': 'Cloud used %', 'GFS / HRRR %': 'GFS/HRRR %', 'GEM (Canada) %': 'GEM %', 'NBM blend %': 'NBM %', 'Middle cloud %': 'Mid cloud %', 'Rain chance %': 'Rain %', 'Temperature °F': 'Temp °F', 'Dew point °F': 'Dew pt °F', 'Gap to dew point °F': 'Dew gap °F', 'Visibility miles': 'Vis mi', 'Jet stream mph': 'Jet mph', 'Seeing (estimate)': 'Seeing', 'Transparency (estimate)': 'Transp.', 'Sun height °': 'Sun ht °', 'Moon height °': 'Moon ht °'};
+var ROWSHORT = {'Cloud used for rating %': 'Cloud used %', 'GFS / HRRR %': 'GFS/HRRR %', 'GEM (Canada) %': 'GEM %', 'NBM blend %': 'NBM %', 'Middle cloud %': 'Mid cloud %', 'Rain chance %': 'Rain %', 'Temperature °F': 'Temp °F', 'Dew point °F': 'Dew pt °F', 'Gap to dew point °F': 'Dew gap °F', 'Visibility miles': 'Vis mi', 'Jet stream mph': 'Jet mph', 'Seeing (estimate)': 'Seeing', 'Transparency (estimate)': 'Transp.', 'Sun altitude °': 'Sun alt °', 'Moon altitude °': 'Moon alt °'};
 var SHORT = {'Gap to dew point': 'Dew\u00a0gap', 'Rain chance': 'Rain', 'Visibility': 'Vis', 'Temperature': 'Temp', 'Jet stream': 'Jet', 'Humidity': 'Humid'};
 var ITEMS = [['cloud','Cloud','<'],['dewGap','Gap to dew point','>'],['gust','Gusts','<'],['humid','Humidity','<'],['jet','Jet stream','<'],['moon','Moon','<'],['rain','Rain chance','<'],['temp','Temperature','>'],['vis','Visibility','>'],['wind','Wind','<']];
 var RULES0 = {cloud: 10, rain: 10, wind: 10, moon: 10, gust: 15, humid: 90, jet: 100, dewGap: 3, vis: 6, temp: 15, moonBelow: 0, basis: 'avg', dark: -18, run: 2};
@@ -635,9 +635,9 @@ function drawDetail(){
   html += row('Transparency (estimate)', function(x){ var s = transp(x); return s ? shadeCell(s[0], {Exc: 0, Good: .12, Fair: .5, Poor: .9}[s[0]], x) : '<td class="tw">–</td>'; });
   html += '<tr><th class="r" scope="row">' + lab('Moon phase') + '</th><td class="phase" colspan="' + H.length + '"><span>' + moonPic(N.moon) + esc(moonName(N.moon)) + (/^(New|Full)/.test(moonName(N.moon)) ? '' : N.moon.waxing ? ', getting fuller each night' : ', getting smaller each night') + '</span></td></tr>';
   html += row('Moon lit %', function(x){ return shadeCell(Math.round(x.moonLit), moonOut(x) ? shade('moon', x.moonLit) : 0, x, x.dark && x.fail.moon); });
-  html += row('Moon height °', function(x){ return shadeCell(x.moonAlt > 0 ? Math.round(x.moonAlt) : 'down', moonOut(x) && x.moonAlt > 0 ? Math.min(shade('moon', x.moonLit), Math.max(0, (x.moonAlt - (rules.moonBelow || 0)) / 45)) : 0, x); });
+  html += row('Moon altitude °', function(x){ return shadeCell(x.moonAlt > 0 ? Math.round(x.moonAlt) : 'down', moonOut(x) && x.moonAlt > 0 ? Math.min(shade('moon', x.moonLit), Math.max(0, (x.moonAlt - (rules.moonBelow || 0)) / 45)) : 0, x); });
   /* cut toward zero, so a red hour never reads as a number that would count as dark */
-  html += row('Sun height °', function(x){ return '<td class="' + (x.dark ? 'good' : 'bad') + '">' + String(Math.trunc(x.sun)).replace('-', '\u2212') + '</td>'; });
+  html += row('Sun altitude °', function(x){ return '<td class="' + (x.dark ? 'good' : 'bad') + '">' + String(Math.trunc(x.sun)).replace('-', '\u2212') + '</td>'; });
   hideTip(); $('grid').innerHTML = html; xDraw(xPin);
 }
 function wellLimit(pk){ return pk >= 45 ? 30 : Math.max(10, pk * 2 / 3); }
@@ -675,7 +675,7 @@ function drawTargets(){
   var go = N.goHours.length > 0, hrs = go ? N.goHours : N.darkHours, show = $('tg-show').value, mon = MON[+new Intl.DateTimeFormat('en-US', {month: 'numeric', timeZone: W.tz}).format(new Date(N.noon)) - 1];
   $('tg-head').textContent = go ? 'Your targets in the Go hours' : 'Your targets in the dark hours';
   if (!hrs.length){ $('tg-note').textContent = 'No fully dark hours this night.'; $('tg').innerHTML = ''; return; }
-  $('tg-note').textContent = (go ? 'Counting the ' + hrs.length + ' Go hours' : 'No hour meets every Go number, so this counts all ' + hrs.length + ' dark hours') + ' on ' + dayLabel(N.noon) + ' night. A target counts while it is above 30° (or two thirds of its peak height if it never gets that high).';
+  $('tg-note').textContent = (go ? 'Counting the ' + hrs.length + ' Go hours' : 'No hour meets every Go number, so this counts all ' + hrs.length + ' dark hours') + ' on ' + dayLabel(N.noon) + ' night. A target counts while it is above 30° (or two thirds of its peak altitude if it never gets that high).';
   var rows = [], q = norm($('tg-find').value), nq = q.replace(/^(m|ngc|ic)0+/, '$1');
   $('tg-show').disabled = !!q;
   TARGETS.forEach(function(t){
