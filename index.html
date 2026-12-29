@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- Astro weather v1.8 web : built 28 Dec 2026 : needs internet for the forecast -->
+<!-- Astro weather v1.9 web : built 29 Dec 2026 : needs internet for the forecast -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="v1.8 web">
+<meta name="version" content="v1.9 web">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -140,7 +140,48 @@ summary{cursor:pointer;font:400 18px var(--display)}
 .found:empty,#place-note:empty,#rules-note:empty{display:none}
 table.hours td.miss{box-shadow:inset 0 -4px 0 #e0564a}
 :root[data-night="red"] table.hours td.miss{box-shadow:inset 0 -4px 0 #e23a26}
-@media (max-width:700px){input,select,button{font-size:16px!important}.top h1{font-size:26px}.wrap{padding:12px 12px 48px}#sec-loc{order:6}#sec-go{order:7}.foot{order:9}.gonums{gap:6px 0}.gonums .f{width:100%;justify-content:space-between}.gonums .f input[type=number]{width:72px}.gonums .f label{white-space:normal;font-size:14px}.gonums .f select{max-width:60%}.nights{grid-template-columns:1fr 1fr}.panel{padding:12px}.tbtn{font-size:14px!important}}
+.key .sm{display:none}
+/* Narrow screens (phones): everything smaller and tighter, so more fits on one screen. */
+@media (max-width:700px){
+  body{font-size:13px}
+  .wrap{padding:8px 8px 40px;gap:9px}
+  .panel{padding:9px;gap:8px;border-radius:10px}
+  h2{font-size:17px}
+  .top{gap:6px 10px;align-items:center}.top h1{font-size:20px}.top p{font-size:11px;line-height:1.35;margin-top:2px}
+  .btn{min-height:30px;padding:3px 10px;font-size:13px;border-radius:7px}
+  .status{font-size:12px;padding:6px 9px}
+  .nights{display:flex;overflow-x:auto;gap:6px;padding-bottom:3px;-webkit-overflow-scrolling:touch}
+  .night{flex:0 0 108px;padding:6px 7px;gap:4px;border-radius:9px}
+  .night .d{font-size:13px;line-height:1.2}.night .w{display:none}.night .s{font-size:10.5px;line-height:1.3}
+  .pill{font-size:10px;padding:3px 6px}
+  .tabs button{font-size:15px;padding:5px 13px}
+  #d-sub{font-size:11.5px}
+  .facts{grid-template-columns:repeat(3,1fr);grid-auto-flow:dense}
+  .facts div{padding:4px 6px}.facts dt{font-size:9px;letter-spacing:.04em}.facts dd,.facts div.wide dd{font-size:11.5px;line-height:1.3;margin-top:1px}
+  .facts div.wide{grid-column:span 3}.facts div[data-k="Moon"]{grid-column:span 2}
+  table.hours{font-size:11px}
+  table.hours th,table.hours td{padding:4px 1px;min-width:25px}
+  table.hours th.r{min-width:0;padding:4px 6px 4px 5px;font-size:11px}
+  table.hours tr.sec th.r{font-size:12px}
+  .key .lg{display:none}.key .sm{display:inline}.key{text-underline-offset:2px}
+  .legend{font-size:11px;gap:4px 10px}
+  table.tg{font-size:12px}table.tg th{font-size:9.5px;padding:3px 4px;letter-spacing:.03em}table.tg td{padding:5px 4px}table.tg td.n{font-size:11px;white-space:normal;min-width:46px}table.tg td.n:nth-child(2){white-space:nowrap}table.tg td.n:nth-child(4){min-width:62px}
+  .tbtn{font-size:12.5px;white-space:normal;overflow-wrap:anywhere}.chip{font-size:9.5px;padding:0 5px;margin:2px 4px 0 0;white-space:normal;display:inline-block;line-height:1.35}
+  .rowtools{gap:6px}.rowtools .tgtools{width:100%}.rowtools .tgtools{flex-wrap:nowrap}.rowtools input[type=search]{flex:1 1 120px;width:auto;min-width:0;min-height:32px;padding:3px 8px}.rowtools select{min-height:32px;padding:3px 6px;max-width:150px}
+  #tg-note,#tg-more{font-size:11.5px!important}
+  .tdbox{gap:8px}.tdtxt{font-size:12.5px;min-width:0}.tdbox figcaption{font-size:10.5px}
+  #tip{font-size:12.5px;padding:9px 11px}#tip b{font-size:15px}
+  .locrow label{font-size:15px}.locrow input,.locrow select{min-height:32px;padding:3px 8px}
+  #sec-go .rowtools .muted{font-size:11px}
+  .gonums{display:grid;grid-template-columns:1fr 1fr;gap:5px 12px}
+  .gonums .f{justify-content:space-between}.gonums .f label{white-space:normal;font-size:11.5px;line-height:1.2}
+  .gonums .f input[type=number]{width:58px;flex:0 0 58px}
+  .gonums .f:has(select){grid-column:span 2}.gonums .f select{max-width:62%}
+  #sec-7t p{font-size:11.5px}#sec-7t img{max-width:100%;height:auto}
+  .foot{font-size:11px}
+  input,select{font-size:16px!important}
+}
+@media (max-width:700px){#sec-loc{order:6}#sec-go{order:7}.foot{order:9}}
 </style>
 </head>
 <body>
@@ -148,7 +189,7 @@ table.hours td.miss{box-shadow:inset 0 -4px 0 #e0564a}
 <header class="top">
   <div>
     <h1>Astro weather</h1>
-    <p><span id="loc-line"></span> · v1.8 web · times are 24-hour, local to the place</p>
+    <p><span id="loc-line"></span> · v1.9 web · times are 24-hour, local to the place</p>
   </div>
   <div class="top-actions">
     <button class="btn" id="btn-refresh" type="button">Refresh</button>
@@ -270,6 +311,7 @@ var KEY = {
   'Moon lit %': ['How much of the Moon’s face is lit. 0% is new Moon and 100% is full.', 'A bright Moon washes out faint targets. It only counts against a Go while the Moon is above the height in your “Ignore the Moon” box.'],
   'Moon height °': ['How high the Moon is above the horizon. “down” means it has set or not yet risen.', 'Hours with the Moon down are the darkest. A low Moon does far less harm than a high one.']
 };
+var ROWSHORT = {'Cloud used for rating %': 'Cloud used %', 'GFS / HRRR %': 'GFS/HRRR %', 'GEM (Canada) %': 'GEM %', 'NBM blend %': 'NBM %', 'Middle cloud %': 'Mid cloud %', 'Rain chance %': 'Rain %', 'Temperature °F': 'Temp °F', 'Dew point °F': 'Dew pt °F', 'Gap to dew point °F': 'Dew gap °F', 'Visibility miles': 'Vis mi', 'Jet stream mph': 'Jet mph', 'Seeing (estimate)': 'Seeing', 'Transparency (estimate)': 'Transp.', 'Moon height °': 'Moon ht °'};
 var SHORT = {'Gap to dew point': 'Dew\u00a0gap', 'Rain chance': 'Rain', 'Visibility': 'Vis', 'Temperature': 'Temp', 'Jet stream': 'Jet', 'Humidity': 'Humid'};
 var ITEMS = [['cloud','Cloud','<'],['dewGap','Gap to dew point','>'],['gust','Gusts','<'],['humid','Humidity','<'],['jet','Jet stream','<'],['moon','Moon','<'],['rain','Rain chance','<'],['temp','Temperature','>'],['vis','Visibility','>'],['wind','Wind','<']];
 var RULES0 = {cloud: 10, rain: 10, wind: 10, moon: 10, gust: 15, humid: 90, jet: 100, dewGap: 3, vis: 6, temp: 15, moonBelow: 0, basis: 'avg', dark: -18, run: 2};
@@ -510,8 +552,8 @@ function drawDetail(){
     ['Jet stream', jets.length ? Math.round(Math.min.apply(null, jets)) + ' to ' + Math.round(Math.max.apply(null, jets)) + ' mph' : '–'],
     ['Closest to dew point', gaps.length ? Math.round(Math.min.apply(null, gaps)) + '°F' + (Math.min.apply(null, gaps) <= 4 ? (Math.min.apply(null, dk.map(function(x){ return x.T; })) <= 32 ? ', frost likely' : ', dew likely') : '') : '–']
   ];
-  $('d-facts').innerHTML = f.map(function(x){ return '<div' + (/^Hours missed/.test(x[0]) && N.miss.length > 3 ? ' class="wide"' : '') + '><dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('');
-  var lab = function(label){ return KEY[label] ? '<button type="button" class="key" data-k="' + esc(label) + '">' + label + '</button>' : label; };
+  $('d-facts').innerHTML = f.map(function(x){ return '<div data-k="' + x[0].split(/[ ,]/)[0] + '"' + (/^Hours missed/.test(x[0]) && N.miss.length > 3 ? ' class="wide"' : '') + '><dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('');
+  var lab = function(label){ return KEY[label] ? '<button type="button" class="key" data-k="' + esc(label) + '"><span class="lg">' + label + '</span><span class="sm">' + (ROWSHORT[label] || label) + '</span></button>' : label; };
   var H = N.hours, row = function(label, fn, cls){ return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><th class="r" scope="row">' + lab(label) + '</th>' + H.map(fn).join('') + '</tr>'; };
   var num = function(v){ return v == null ? '–' : String(Math.round(v)); };
   var item = function(k, get, extra){ return function(x){ var c = (x.dark && x.fail[k]) ? 'bad' : (extra ? extra(x) : '') || (x.dark ? '' : 'tw'); return '<td' + (c ? ' class="' + c + '"' : '') + '>' + num(get(x)) + '</td>'; }; };
@@ -606,7 +648,7 @@ function hideTip(){ var tp = $('tip'); if (tipFor){ tipFor.removeAttribute('aria
 function showTip(b, pin){
   var k = KEY[b.getAttribute('data-k')]; if (!k) return;
   var tp = $('tip'), ln = $('tipline'); if (tipFor && tipFor !== b){ tipFor.removeAttribute('aria-describedby'); tipFor.classList.remove('on'); }
-  tp.innerHTML = '<b>' + esc(b.textContent) + '</b><p>' + esc(k[0]) + '</p><p class="use"><span>How to use it:</span> ' + esc(k[1]) + '</p>';
+  tp.innerHTML = '<b>' + esc(b.getAttribute('data-k')) + '</b><p>' + esc(k[0]) + '</p><p class="use"><span>How to use it:</span> ' + esc(k[1]) + '</p>';
   tp.hidden = false; tipFor = b; tipPinned = !!pin; b.setAttribute('aria-describedby', 'tip');
   b.classList.add('on');
   var r = b.getBoundingClientRect(), w = tp.offsetWidth, h = tp.offsetHeight, vw = document.documentElement.clientWidth, vh = window.innerHeight;
