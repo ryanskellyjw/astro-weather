@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- Astro weather v2.5 web : built 29 Dec 2026 : needs internet for the forecast -->
+<!-- Astro weather v2.6 web : built 29 Dec 2026 : needs internet for the forecast -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="v2.5 web">
+<meta name="version" content="v2.6 web">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -144,6 +144,8 @@ table.hours td.k0,table.hours td.k1{color:var(--si)}table.hours td.k2{color:var(
 :root[data-night="red"] table.hours td.k0{color:var(--text)}
 table.hours td.go,table.hours td.good{background:var(--s0);color:var(--si)}table.hours td.no,table.hours td.bad{background:var(--s1);color:var(--si2)}
 :root[data-night="red"] table.hours td.go{background:var(--go);color:var(--go-ink)}:root[data-night="red"] table.hours td.no{background:var(--no);color:var(--no-ink)}
+table.hours td.phase{text-align:left;padding:0;cursor:default}table.hours td.phase span{position:sticky;left:150px;display:inline-flex;align-items:center;gap:7px;padding:3px 10px}
+table.hours td.phase svg{width:17px;height:17px;flex:none}.md{fill:var(--bg);stroke:var(--muted);stroke-width:.8}.ml{fill:var(--accent)}
 table.hours td.miss{box-shadow:inset 0 -3px 0 var(--missc),inset 0 -4px 0 rgba(0,0,0,.55)}
 /* crosshair: the row and column under the pointer (or the pinned cell) are outlined */
 table.hours td{cursor:crosshair}
@@ -178,6 +180,7 @@ table.hours tr.xr th.r,table.hours tr.xr th.r .key,table.hours tr.hd th.xc{color
   table.hours th.r{min-width:0;padding:4px 6px 4px 5px;font-size:11px}
   .key .lg{display:none}.key .sm{display:inline}.key{text-underline-offset:2px}
   .legend{font-size:11px;gap:4px 10px}
+  table.hours td.phase span{left:86px;padding:2px 6px}table.hours td.phase svg{width:14px;height:14px}
   table.tg{font-size:12px}table.tg th{font-size:9.5px;padding:3px 4px;letter-spacing:.03em}table.tg td{padding:5px 4px}table.tg td.n{font-size:11px;white-space:normal;min-width:46px}table.tg td.n:nth-child(2){white-space:nowrap}table.tg td.n:nth-child(4){min-width:62px}
   .tbtn{font-size:12.5px;white-space:normal;overflow-wrap:anywhere}.chip{font-size:9.5px;padding:0 5px;margin:2px 4px 0 0;white-space:normal;display:inline-block;line-height:1.35}
   .rowtools{gap:6px}.rowtools .tgtools{width:100%}.rowtools .tgtools{flex-wrap:nowrap}.rowtools input[type=search]{flex:1 1 120px;width:auto;min-width:0;min-height:32px;padding:3px 8px}.rowtools select{min-height:32px;padding:3px 6px;max-width:150px}
@@ -204,7 +207,7 @@ table.hours tr.xr th.r,table.hours tr.xr th.r .key,table.hours tr.hd th.xc{color
 <header class="top">
   <div>
     <h1>Astro weather</h1>
-    <p><span id="loc-line"></span> · v2.5 web · times are 24-hour, local to the place</p>
+    <p><span id="loc-line"></span> · v2.6 web · times are 24-hour, local to the place</p>
   </div>
   <div class="top-actions">
     <span class="sizer" role="group" aria-label="Size of everything on the page"><button type="button" class="btn" id="size-down" aria-label="Make everything smaller">A−</button><span id="size-val" aria-live="polite">80%</span><button type="button" class="btn" id="size-up" aria-label="Make everything bigger">A+</button></span>
@@ -226,7 +229,7 @@ table.hours tr.xr th.r,table.hours tr.xr th.r .key,table.hours tr.hd th.xc{color
 </section>
 
 <section class="panel" id="sec-go" aria-label="Your Go numbers">
-  <div class="rowtools"><h2>Your Go numbers</h2><span class="muted">An hour is a Go when it is fully dark and every number you filled in is met. Leave a box empty to ignore that item. Your numbers are saved on this device.</span></div>
+  <div class="rowtools"><h2>Your Go numbers</h2><span class="muted">An hour is a Go when it is fully dark and every number you filled in is met. GO* means go with a dew heater running. Leave a box empty to ignore that item. Your numbers are saved on this device.</span></div>
   <div class="gonums" id="gonums">
     <div class="f"><label for="r-cloud">Cloud under (%)</label><input id="r-cloud" type="number" min="0" max="101" step="1"></div>
     <div class="f"><label for="r-rain">Rain chance under (%)</label><input id="r-rain" type="number" min="0" max="101" step="1"></div>
@@ -259,7 +262,7 @@ table.hours tr.xr th.r,table.hours tr.xr th.r .key,table.hours tr.hd th.xc{color
   <dl class="facts" id="d-facts"></dl>
   <div class="gridwrap"><table class="hours" id="grid"></table></div>
   <div class="legend">
-    <span><i class="ramp"></i>Best to worst</span><span><b>*</b> fine with a dew heater running</span>
+    <span><i class="ramp"></i>Best to worst</span><span><b>*</b> fine with a dew heater running (GO* counts as a Go hour)</span>
     <span><i class="missk"></i>White line: misses your Go number</span>
     <span>Point at a number for a crosshair along its row and hour. Click or tap the number to keep the crosshair there; click it again to let go.</span>
     <span>Hover over a row name, or tap it, for what it means and how to use it.</span>
@@ -305,7 +308,7 @@ var MODELS = [['gfs_seamless','GFS / HRRR'],['ecmwf_ifs025','ECMWF'],['gem_seaml
 /* The key: what each row of the hour grid is, and how to use it. */
 var KEY = {
   'Hour': ['The hour of the night at this place, on a 24-hour clock.', 'Dimmed hours are not fully dark yet, so they get no rating.'],
-  'Rating': ['GO when the hour is fully dark and every Go number you filled in is met. NO when at least one is missed.', 'Hover over a NO to see which numbers it missed. A white line under a number further down the same column shows the same thing.'],
+  'Rating': ['GO when the hour is fully dark and every Go number you filled in is met. GO* when the only trouble is damp air that a dew heater can handle. NO when anything else is missed.', 'Hover over a NO to see which numbers it missed. A white line under a number further down the same column shows the same thing.'],
   'Cloud used for rating %': ['The one cloud number that is checked against your Cloud Go number. It comes from the five models below, by the method picked in “Cloud number to use” (the average, unless you change it).', 'This is the row that decides Go or No for cloud. If the five models below disagree a lot, trust it less.', 'Full green at 0%, light green at 10%, yellow at 25%, full red at 60% and up.'],
   'GFS / HRRR %': ['Two American models from NOAA. HRRR is a fine 2-mile grid that is rerun every hour but only reaches about two days ahead. GFS is a coarser 8-mile global model that reaches 16 days. This row uses HRRR for the near hours and GFS after that.', 'The best row for tonight and tomorrow night, when HRRR is in play. Past two days it is GFS alone, which is fair on big weather systems and weak on patchy cloud.', 'Full green at 0%, light green at 10%, yellow at 25%, full red at 60% and up.'],
   'ECMWF %': ['The European Centre’s global model, on a grid of about 15 miles, rerun every 6 hours and reaching 15 days.', 'Generally the most accurate model three to seven nights out. Lean on it for planning later in the week. Its grid is coarse, so it can miss small local cloud.', 'Full green at 0%, light green at 10%, yellow at 25%, full red at 60% and up.'],
@@ -327,7 +330,8 @@ var KEY = {
   'Seeing (estimate)': ['How steady the air is, which sets how sharp stars and fine detail come out. This is estimated from the jet stream speed, not measured.', 'It matters most for planets, the Moon and small targets such as planetary nebulas. Big faint nebulas care much less. Compare it with the Seeing row on the 7Timer chart below.', 'The same as the jet stream row.'],
   'Transparency (estimate)': ['How clear the air is, which sets how well faint things show. This is estimated from forecast haze, smoke and dust and from the water vapor overhead.', 'It matters most for faint galaxies and nebulas. Bright clusters and planets do fine on a poor night. Compare it with the Transparency row on the 7Timer chart below.', 'Green for Excellent and Good, yellow for Fair, red for Poor.'],
   'Sun height °': ['How far the Sun is above or below the horizon at that hour. A minus number is below.', 'Green is astronomical darkness: the Sun is 18° or more below the horizon. Red is any hour outside that, after astronomical sunrise or before darkness begins in the evening. If you change “Fully dark means the Sun is”, this row follows it.'],
-  'Moon lit %': ['How much of the Moon’s face is lit. 0% is new Moon and 100% is full.', 'A bright Moon washes out faint targets. It only counts against a Go while the Moon is above the height in your “Ignore the Moon” box.', 'Full green whenever the Moon is down or under your “Ignore the Moon” height. While it is up: nearly full green to 10% lit, yellow near 45%, full red at 80% and up.'],
+  'Moon phase': ['The Moon’s phase that night, with a small drawing of how it looks from here.', 'Waxing means it is getting fuller each night and is up in the evening. Waning means it is getting smaller and rises later each night, which leaves the evening dark. The best stretch of the month is the week or so on either side of new Moon.'],
+  'Moon lit %': ['How full the Moon is: the share of its face that is lit. 0% is new Moon and 100% is full.', 'A bright Moon washes out faint targets. It only counts against a Go while the Moon is above the height in your “Ignore the Moon” box.', 'Full green whenever the Moon is down or under your “Ignore the Moon” height. While it is up: nearly full green to 10% lit, yellow near 45%, full red at 80% and up.'],
   'Moon height °': ['How high the Moon is above the horizon. “down” means it has set or not yet risen.', 'Hours with the Moon down are the darkest. A low Moon does far less harm than a high one.', 'Full green when the Moon is down. It moves toward red as the Moon climbs, but never further than how brightly lit the Moon is.']
 };
 var ROWSHORT = {'Cloud used for rating %': 'Cloud used %', 'GFS / HRRR %': 'GFS/HRRR %', 'GEM (Canada) %': 'GEM %', 'NBM blend %': 'NBM %', 'Middle cloud %': 'Mid cloud %', 'Rain chance %': 'Rain %', 'Temperature °F': 'Temp °F', 'Dew point °F': 'Dew pt °F', 'Gap to dew point °F': 'Dew gap °F', 'Visibility miles': 'Vis mi', 'Jet stream mph': 'Jet mph', 'Seeing (estimate)': 'Seeing', 'Transparency (estimate)': 'Transp.', 'Sun height °': 'Sun ht °', 'Moon height °': 'Moon ht °'};
@@ -399,6 +403,12 @@ function moonName(m){
   if (l <= 2) return 'New moon'; if (l >= 98) return 'Full moon';
   if (l >= 45 && l <= 55) return m.waxing ? 'First quarter' : 'Last quarter';
   return (m.waxing ? 'Waxing ' : 'Waning ') + (l < 50 ? 'crescent' : 'gibbous');
+}
+
+/* a small Moon as seen from the northern half of the Earth: lit on the right while growing, on the left while shrinking */
+function moonPic(m){
+  var f = m.lit / 100, rx = (Math.abs(1 - 2 * f) * 8).toFixed(2);
+  return '<svg viewBox="-9 -9 18 18" aria-hidden="true"><circle r="8.5" class="md"/><path class="ml"' + (m.waxing ? '' : ' transform="scale(-1,1)"') + ' d="M0,-8A8,8 0 0 1 0,8A' + rx + ',8 0 0 ' + (f > .5 ? 1 : 0) + ' 0,-8Z"/></svg>';
 }
 
 /* ---------- time in the site's zone ---------- */
@@ -495,7 +505,10 @@ function rate(x){
     v = Math.round(v);
     if (it[2] === '<' ? !(v < lim) : !(v > lim)) x.fail[k] = 1;
   });
-  x.r = x.dark ? (Object.keys(x.fail).length ? 'no' : 'go') : '';
+  /* damp air a dew heater can handle does not block an hour: it makes the hour GO* instead of GO */
+  x.heat = heaterFixes(x) && (needsHeater('humid', Math.round(x.RH)) || needsHeater('dewGap', Math.round(x.spread)) || !!x.fail.humid || !!x.fail.dewGap);
+  x.block = Object.keys(x.fail).filter(function(k){ return !(x.heat && (k === 'humid' || k === 'dewGap')); });
+  x.r = x.dark ? (x.block.length ? 'no' : 'go') : '';
 }
 function compute(){
   if (!W) return;
@@ -516,14 +529,14 @@ function compute(){
     var best = null, cur = null;
     N.darkHours.forEach(function(x, i){
       var prev = N.darkHours[i - 1];
-      if (x.r === 'go' && cur && prev && x.ts - prev.ts === 3600000){ cur.n++; cur.to = x.ts; }
-      else cur = x.r === 'go' ? {from: x.ts, to: x.ts, n: 1} : null;
-      if (cur && (!best || cur.n > best.n)) best = {from: cur.from, to: cur.to, n: cur.n};
+      if (x.r === 'go' && cur && prev && x.ts - prev.ts === 3600000){ cur.n++; cur.to = x.ts; if (x.heat) cur.heat = true; }
+      else cur = x.r === 'go' ? {from: x.ts, to: x.ts, n: 1, heat: x.heat} : null;
+      if (cur && (!best || cur.n > best.n)) best = {from: cur.from, to: cur.to, n: cur.n, heat: cur.heat};
     });
     N.run = best;
     N.verdict = best && best.n >= rules.run ? 'go' : 'no';
     N.goHours = N.darkHours.filter(function(x){ return x.r === 'go'; });
-    N.miss = ITEMS.map(function(it){ return {label: it[1], n: N.darkHours.filter(function(x){ return x.fail[it[0]]; }).length}; }).filter(function(m){ return m.n > 0; });
+    N.miss = ITEMS.map(function(it){ return {label: it[1], n: N.darkHours.filter(function(x){ return x.block.indexOf(it[0]) >= 0; }).length}; }).filter(function(m){ return m.n > 0; });
     N.block = N.miss.filter(function(m){ return m.n * 2 > N.darkHours.length; }).map(function(m){ return m.label; });
     var up = N.darkHours.filter(function(x){ return x.moonAlt > 0; }).length;
     N.moonText = !N.darkHours.length ? '' : up === 0 ? 'down all the dark hours' : up === N.darkHours.length ? 'up all the dark hours' : (N.moonset && N.darkHours[0].moonAlt > 0 ? 'sets ' + hm(N.moonset) : N.moonrise ? 'rises ' + hm(N.moonrise) : 'up part of the night');
@@ -559,6 +572,7 @@ function heaterFixes(x){ return x.RH != null && x.spread != null && Math.round(x
 function needsHeater(k, v){ return k === 'humid' ? v > 75 : k === 'dewGap' ? v < 7 : false; }
 function moonOut(x){ return rules.moonBelow == null || x.moonAlt >= rules.moonBelow; }
 var WORD = {go: 'GO', no: 'NO GO'};
+function word(N){ return WORD[N.verdict] + (N.verdict === 'go' && N.run.heat ? '*' : ''); }
 function why(N){ return N.block.length ? 'Missed: ' + N.block.join(', ') : N.goHours.length ? 'No ' + rules.run + ' Go hours in a row' : 'No Go hours'; }
 function draw(){
   var st = $('status');
@@ -568,7 +582,7 @@ function draw(){
   var box = $('nights'), cards = nights.map(function(N, i){
     var w = N.verdict === 'go' ? hm(N.run.from) + ' to ' + hm(N.run.to) + ', ' + N.run.n + ' Go hours' : why(N);
     var dk = N.darkHours, lo = dk.length ? Math.round(Math.min.apply(null, dk.map(function(x){ return x.T; }))) : null, wi = dk.length ? Math.round(Math.max.apply(null, dk.map(function(x){ return x.wind || 0; }))) : null;
-    return '<span class="d">' + esc(dayLabel(N.noon)) + (i === 0 ? ' · tonight' : '') + '</span><span class="pill ' + N.verdict + '">' + WORD[N.verdict] + '</span><span class="w">' + esc(w) + '</span>' +
+    return '<span class="d">' + esc(dayLabel(N.noon)) + (i === 0 ? ' · tonight' : '') + '</span><span class="pill ' + N.verdict + '">' + word(N) + '</span><span class="w">' + esc(w) + '</span>' +
       '<span class="strip">' + dk.map(function(x){ return '<i style="background:' + tint(shade('cloud', x.cloud == null ? 100 : x.cloud)) + '"></i>'; }).join('') + '</span>' +
       '<span class="s">Moon ' + N.moon.lit + '%, ' + esc(N.moonText) + (lo != null ? '<br>Low ' + lo + '°F · wind to ' + wi + ' mph' : '') + '</span>';
   });
@@ -580,8 +594,8 @@ function draw(){
 function drawDetail(){
   var N = nights[sel]; if (!N) return;
   $('detail').hidden = false;
-  $('d-title').textContent = dayLabel(N.noon) + ' night: ' + WORD[N.verdict];
-  $('d-sub').textContent = N.verdict === 'go' ? N.run.n + ' Go hours in a row, ' + hm(N.run.from) + ' to ' + hm(N.run.to) : why(N);
+  $('d-title').textContent = dayLabel(N.noon) + ' night: ' + word(N);
+  $('d-sub').textContent = N.verdict === 'go' ? N.run.n + ' Go hours in a row, ' + hm(N.run.from) + ' to ' + hm(N.run.to) + (N.run.heat ? ', with a dew heater running' : '') : why(N);
   var dk = N.darkHours, sp = dk.map(function(x){ var v = Object.keys(x.c).map(function(k){ return x.c[k]; }); return v.length ? Math.max.apply(null, v) - Math.min.apply(null, v) : 0; });
   var maxSp = sp.length ? Math.max.apply(null, sp) : 0;
   var jets = dk.map(function(x){ return x.jet; }).filter(function(v){ return v != null; }), gaps = dk.map(function(x){ return x.spread; }).filter(function(v){ return v != null; });
@@ -600,14 +614,14 @@ function drawDetail(){
   var item = function(k, get){ return function(x){
     var v = get(x); if (v == null) return '<td class="tw">–</td>';
     v = Math.round(v); var miss = x.dark && x.fail[k], b = shade(k, v);
-    if (needsHeater(k, v) && heaterFixes(x)) return shadeCell(v + '*', k === 'humid' ? .15 + .2 * (v - 75) / 20 : .15 + .2 * (7 - v) / 5, x, miss, 'Fine with a dew heater running');
+    if ((k === 'humid' || k === 'dewGap') && heaterFixes(x) && (needsHeater(k, v) || x.fail[k])) return shadeCell(v + '*', Math.max(0, k === 'humid' ? .15 + .2 * (v - 75) / 20 : .15 + .2 * (7 - v) / 5), x, false, 'Fine with a dew heater running');
     return shadeCell(v, b, x, miss);
   }; };
   var cloudCell = function(v, x, miss){ return v == null ? '<td class="tw">–</td>' : shadeCell(Math.round(v), shade('cloud', Math.round(v)), x, miss); };
   var plain = function(get){ return function(x){ return '<td' + (x.dark ? '' : ' class="tw"') + '>' + num(get(x)) + '</td>'; }; };
   var names = {}; ITEMS.forEach(function(it){ names[it[0]] = it[1]; });
   var html = '<tr class="hd"><th class="r" scope="col">' + lab('Hour') + '</th>' + H.map(function(x){ return '<th scope="col"' + (x.dark ? '' : ' class="tw"') + '>' + hh(x.ts) + '</th>'; }).join('') + '</tr>';
-  html += row('Rating', function(x){ return x.r ? '<td class="' + x.r + '" title="' + (x.r === 'go' ? 'Every Go number met' : 'Missed: ' + esc(Object.keys(x.fail).map(function(k){ return names[k]; }).join(', '))) + '">' + (x.r === 'go' ? 'GO' : 'NO') + '</td>' : '<td class="tw">·</td>'; });
+  html += row('Rating', function(x){ return x.r ? '<td class="' + x.r + '" title="' + (x.r === 'go' ? (x.heat ? 'Go with a dew heater running' : 'Every Go number met') : 'Missed: ' + esc(x.block.map(function(k){ return names[k]; }).join(', '))) + '">' + (x.r === 'go' ? (x.heat ? 'GO*' : 'GO') : 'NO') + '</td>' : '<td class="tw">·</td>'; });
   html += row('Cloud used for rating %', function(x){ return cloudCell(x.cloud, x, x.dark && x.fail.cloud); });
   MODELS.forEach(function(m){ html += row(m[1] + ' %', function(x){ return cloudCell(x.c[m[0]], x); }); });
   html += row('Low cloud %', function(x){ return cloudCell(x.low, x); }) + row('Middle cloud %', function(x){ return cloudCell(x.mid, x); }) + row('High cloud %', function(x){ return cloudCell(x.high, x); });
@@ -619,10 +633,11 @@ function drawDetail(){
   html += row('Jet stream mph', item('jet', function(x){ return x.jet; }));
   html += row('Seeing (estimate)', function(x){ var s = seeing(x.jet); return s ? shadeCell(s[0], shade('jet', x.jet), x) : '<td class="tw">–</td>'; });
   html += row('Transparency (estimate)', function(x){ var s = transp(x); return s ? shadeCell(s[0], {Exc: 0, Good: .12, Fair: .5, Poor: .9}[s[0]], x) : '<td class="tw">–</td>'; });
-  /* cut toward zero, so a red hour never reads as a number that would count as dark */
-  html += row('Sun height °', function(x){ return '<td class="' + (x.dark ? 'good' : 'bad') + '">' + String(Math.trunc(x.sun)).replace('-', '\u2212') + '</td>'; });
+  html += '<tr><th class="r" scope="row">' + lab('Moon phase') + '</th><td class="phase" colspan="' + H.length + '"><span>' + moonPic(N.moon) + esc(moonName(N.moon)) + (/^(New|Full)/.test(moonName(N.moon)) ? '' : N.moon.waxing ? ', getting fuller each night' : ', getting smaller each night') + '</span></td></tr>';
   html += row('Moon lit %', function(x){ return shadeCell(Math.round(x.moonLit), moonOut(x) ? shade('moon', x.moonLit) : 0, x, x.dark && x.fail.moon); });
   html += row('Moon height °', function(x){ return shadeCell(x.moonAlt > 0 ? Math.round(x.moonAlt) : 'down', moonOut(x) && x.moonAlt > 0 ? Math.min(shade('moon', x.moonLit), Math.max(0, (x.moonAlt - (rules.moonBelow || 0)) / 45)) : 0, x); });
+  /* cut toward zero, so a red hour never reads as a number that would count as dark */
+  html += row('Sun height °', function(x){ return '<td class="' + (x.dark ? 'good' : 'bad') + '">' + String(Math.trunc(x.sun)).replace('-', '\u2212') + '</td>'; });
   hideTip(); $('grid').innerHTML = html; xDraw(xPin);
 }
 function wellLimit(pk){ return pk >= 45 ? 30 : Math.max(10, pk * 2 / 3); }
@@ -695,9 +710,9 @@ function xDraw(p){
   if (!p) return;
   var rows = g.rows;
   if (p.r > 0 && rows[p.r]) rows[p.r].classList.add('xr');
-  if (p.c > 0) for (i = 0; i < rows.length; i++){ var c = rows[i].cells[p.c]; if (c) c.classList.add('xc'); }
+  if (p.c > 0) for (i = 0; i < rows.length; i++){ var c = rows[i].cells[p.c]; if (c && c.colSpan === 1) c.classList.add('xc'); }
 }
-function xAt(e){ var c = e.target.closest ? e.target.closest('td,th') : null; return c && $('grid').contains(c) ? {r: c.parentNode.rowIndex, c: c.cellIndex} : null; }
+function xAt(e){ var c = e.target.closest ? e.target.closest('td,th') : null; return c && $('grid').contains(c) ? {r: c.parentNode.rowIndex, c: c.colSpan > 1 ? 0 : c.cellIndex} : null; }
 $('grid').addEventListener('mouseover', function(e){ var p = xAt(e); if (p) xDraw(p); });
 $('grid').addEventListener('mouseleave', function(){ xDraw(xPin); });
 $('grid').addEventListener('click', function(e){
