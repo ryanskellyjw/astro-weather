@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- Astro weather v2.0 web : built 29 Dec 2026 : needs internet for the forecast -->
+<!-- Astro weather v2.1 web : built 29 Dec 2026 : needs internet for the forecast -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="v2.0 web">
+<meta name="version" content="v2.1 web">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -141,6 +141,15 @@ summary{cursor:pointer;font:400 18px var(--display)}
 .found{flex-direction:row;flex-wrap:wrap;margin-top:0}
 .found:empty,#place-note:empty,#rules-note:empty{display:none}
 table.hours td.miss{box-shadow:inset 0 -4px 0 #e0564a}
+/* crosshair: the row and column under the pointer (or the pinned cell) are outlined */
+table.hours td{cursor:crosshair}
+table.hours tr.xr td,table.hours tr.xr th{box-shadow:inset 0 2px 0 var(--accent),inset 0 -2px 0 var(--accent),inset 0 3px 0 rgba(5,8,20,.7),inset 0 -3px 0 rgba(5,8,20,.7)}
+table.hours td.xc,table.hours th.xc{box-shadow:inset 2px 0 0 var(--accent),inset -2px 0 0 var(--accent),inset 3px 0 0 rgba(5,8,20,.7),inset -3px 0 0 rgba(5,8,20,.7)}
+table.hours tr.xr td.miss{box-shadow:inset 0 2px 0 var(--accent),inset 0 -2px 0 var(--accent),inset 0 3px 0 rgba(5,8,20,.7),inset 0 -6px 0 #e0564a}
+table.hours td.xc.miss{box-shadow:inset 2px 0 0 var(--accent),inset -2px 0 0 var(--accent),inset 3px 0 0 rgba(5,8,20,.7),inset -3px 0 0 rgba(5,8,20,.7),inset 0 -4px 0 #e0564a}
+table.hours tr.xr td.xc,table.hours tr.xr td.xc.miss{box-shadow:inset 0 0 0 2.5px var(--accent),inset 0 0 0 4px rgba(5,8,20,.7);font-weight:700}
+table.hours tr.hd th.xc{background:var(--panel)}
+table.hours tr.xr th.r,table.hours tr.xr th.r .key,table.hours tr.hd th.xc{color:var(--accent)}
 :root[data-night="red"] table.hours td.miss{box-shadow:inset 0 -4px 0 #e23a26}
 .key .sm{display:none}
 /* Narrow screens (phones): everything smaller and tighter, so more fits on one screen. */
@@ -193,7 +202,7 @@ table.hours td.miss{box-shadow:inset 0 -4px 0 #e0564a}
 <header class="top">
   <div>
     <h1>Astro weather</h1>
-    <p><span id="loc-line"></span> · v2.0 web · times are 24-hour, local to the place</p>
+    <p><span id="loc-line"></span> · v2.1 web · times are 24-hour, local to the place</p>
   </div>
   <div class="top-actions">
     <span class="sizer" role="group" aria-label="Size of everything on the page"><button type="button" class="btn" id="size-down" aria-label="Make everything smaller">A−</button><span id="size-val" aria-live="polite">80%</span><button type="button" class="btn" id="size-up" aria-label="Make everything bigger">A+</button></span>
@@ -249,6 +258,7 @@ table.hours td.miss{box-shadow:inset 0 -4px 0 #e0564a}
   <div class="legend">
     <span><i style="background:var(--go)"></i>Go</span><span><i style="background:var(--no)"></i>Misses one of your Go numbers</span>
     <span><i style="background:var(--clear);outline:1px solid var(--line)"></i>Clear sky</span><span><i style="background:var(--cloud)"></i>Cloud</span>
+    <span>Point at a number for a crosshair along its row and hour. Click or tap the number to keep the crosshair there; click it again to let go.</span>
     <span>Hover over a row name, or tap it, for what it means and how to use it.</span>
     <span>Hours without a rating are not fully dark. Seeing and transparency are estimates on their own color scale, explained at the bottom.</span>
   </div>
@@ -583,7 +593,7 @@ function drawDetail(){
   html += row('Moon', function(){ return '<td></td>'; }, 'sec');
   html += row('Moon lit %', item('moon', function(x){ return x.moonLit; }));
   html += row('Moon height °', function(x){ return '<td' + (x.moonAlt > 0 ? '' : ' class="tw"') + '>' + (x.moonAlt > 0 ? Math.round(x.moonAlt) : 'down') + '</td>'; });
-  hideTip(); $('grid').innerHTML = html;
+  hideTip(); $('grid').innerHTML = html; xDraw(xPin);
 }
 function wellLimit(pk){ return pk >= 45 ? 30 : Math.max(10, pk * 2 / 3); }
 function norm(s){ return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
@@ -647,6 +657,24 @@ function drawTargets(){
 
 /* ---------- controls ---------- */
 $('nights').addEventListener('click', function(e){ var b = e.target.closest('[data-i]'); if (!b) return; sel = +b.getAttribute('data-i'); draw(); });
+/* Crosshair on the hour grid: follows the pointer; a click or tap pins it to a cell. */
+var xPin = null;
+function xDraw(p){
+  var g = $('grid'), old = g.querySelectorAll('.xr,.xc'), i;
+  for (i = 0; i < old.length; i++) old[i].classList.remove('xr', 'xc');
+  if (!p) return;
+  var rows = g.rows;
+  if (p.r > 0 && rows[p.r] && !rows[p.r].classList.contains('sec')) rows[p.r].classList.add('xr');
+  if (p.c > 0) for (i = 0; i < rows.length; i++){ var c = rows[i].cells[p.c]; if (c) c.classList.add('xc'); }
+}
+function xAt(e){ var c = e.target.closest ? e.target.closest('td,th') : null; return c && $('grid').contains(c) ? {r: c.parentNode.rowIndex, c: c.cellIndex} : null; }
+$('grid').addEventListener('mouseover', function(e){ var p = xAt(e); if (p) xDraw(p); });
+$('grid').addEventListener('mouseleave', function(){ xDraw(xPin); });
+$('grid').addEventListener('click', function(e){
+  if (e.target.closest && e.target.closest('.key')) return;
+  var p = xAt(e); if (!p || p.c === 0) return;
+  xPin = xPin && xPin.r === p.r && xPin.c === p.c ? null : p; xDraw(xPin);
+});
 /* The key pop-up: shown on hover, on keyboard focus, and on tap. */
 var tipFor = null, tipPinned = false;
 function hideTip(){ var tp = $('tip'); if (tipFor){ tipFor.removeAttribute('aria-describedby'); tipFor.classList.remove('on'); } tp.hidden = true; $('tipline').hidden = true; tipFor = null; tipPinned = false; }
