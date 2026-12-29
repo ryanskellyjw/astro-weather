@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- Astro weather v2.1 web : built 29 Dec 2026 : needs internet for the forecast -->
+<!-- Astro weather v2.2 web : built 29 Dec 2026 : needs internet for the forecast -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="v2.1 web">
+<meta name="version" content="v2.2 web">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -71,7 +71,6 @@ a{color:var(--accent)}
 table.hours{border-collapse:separate;border-spacing:0;font:500 12.5px/1 var(--mono);font-variant-numeric:tabular-nums;width:100%}
 table.hours th,table.hours td{padding:6px 4px;text-align:center;min-width:40px;border-bottom:1px solid var(--bg);border-right:1px solid var(--bg);white-space:nowrap}
 table.hours th.r{position:sticky;left:0;z-index:1;background:var(--panel);text-align:left;font:400 13px var(--body);color:var(--muted);padding:6px 10px;min-width:150px;border-right:1px solid var(--line)}
-table.hours tr.sec th.r{color:var(--accent);font-family:var(--display);font-size:14px}
 table.hours tr.hd th{background:var(--panel-2);color:var(--text);font-weight:600}
 table.hours tr.hd th.tw{color:var(--muted);font-weight:400}
 table.hours td{background:var(--panel-2)}
@@ -173,7 +172,6 @@ table.hours tr.xr th.r,table.hours tr.xr th.r .key,table.hours tr.hd th.xc{color
   table.hours{font-size:11px}
   table.hours th,table.hours td{padding:4px 1px;min-width:25px}
   table.hours th.r{min-width:0;padding:4px 6px 4px 5px;font-size:11px}
-  table.hours tr.sec th.r{font-size:12px}
   .key .lg{display:none}.key .sm{display:inline}.key{text-underline-offset:2px}
   .legend{font-size:11px;gap:4px 10px}
   table.tg{font-size:12px}table.tg th{font-size:9.5px;padding:3px 4px;letter-spacing:.03em}table.tg td{padding:5px 4px}table.tg td.n{font-size:11px;white-space:normal;min-width:46px}table.tg td.n:nth-child(2){white-space:nowrap}table.tg td.n:nth-child(4){min-width:62px}
@@ -202,7 +200,7 @@ table.hours tr.xr th.r,table.hours tr.xr th.r .key,table.hours tr.hd th.xc{color
 <header class="top">
   <div>
     <h1>Astro weather</h1>
-    <p><span id="loc-line"></span> · v2.1 web · times are 24-hour, local to the place</p>
+    <p><span id="loc-line"></span> · v2.2 web · times are 24-hour, local to the place</p>
   </div>
   <div class="top-actions">
     <span class="sizer" role="group" aria-label="Size of everything on the page"><button type="button" class="btn" id="size-down" aria-label="Make everything smaller">A−</button><span id="size-val" aria-live="polite">80%</span><button type="button" class="btn" id="size-up" aria-label="Make everything bigger">A+</button></span>
@@ -576,21 +574,17 @@ function drawDetail(){
   var names = {}; ITEMS.forEach(function(it){ names[it[0]] = it[1]; });
   var html = '<tr class="hd"><th class="r" scope="col">' + lab('Hour') + '</th>' + H.map(function(x){ return '<th scope="col"' + (x.dark ? '' : ' class="tw"') + '>' + hh(x.ts) + '</th>'; }).join('') + '</tr>';
   html += row('Rating', function(x){ return x.r ? '<td class="' + x.r + '" title="' + (x.r === 'go' ? 'Every Go number met' : 'Missed: ' + esc(Object.keys(x.fail).map(function(k){ return names[k]; }).join(', '))) + '">' + (x.r === 'go' ? 'GO' : 'NO') + '</td>' : '<td class="tw">·</td>'; });
-  html += row('Cloud', function(){ return '<td></td>'; }, 'sec');
   html += row('Cloud used for rating %', function(x){ return cloudCell(x.cloud, x.dark && x.fail.cloud); });
   MODELS.forEach(function(m){ html += row(m[1] + ' %', function(x){ return cloudCell(x.c[m[0]]); }); });
   html += row('Low cloud %', function(x){ return cloudCell(x.low); }) + row('Middle cloud %', function(x){ return cloudCell(x.mid); }) + row('High cloud %', function(x){ return cloudCell(x.high); });
   html += row('Rain chance %', item('rain', function(x){ return x.pp; }));
-  html += row('Dew and wind', function(){ return '<td></td>'; }, 'sec');
   html += row('Temperature °F', item('temp', function(x){ return x.T; })) + row('Dew point °F', plain(function(x){ return x.Td; }));
   html += row('Gap to dew point °F', item('dewGap', function(x){ return x.spread; }, function(x){ return x.spread != null && x.spread <= 4 ? 'warn' : ''; }));
   html += row('Humidity %', item('humid', function(x){ return x.RH; })) + row('Wind mph', item('wind', function(x){ return x.wind; })) + row('Gusts mph', item('gust', function(x){ return x.gust; }));
-  html += row('Sky quality', function(){ return '<td></td>'; }, 'sec');
   html += row('Visibility miles', item('vis', function(x){ return x.vis == null ? null : Math.min(x.vis, 99); }));
   html += row('Jet stream mph', item('jet', function(x){ return x.jet; }));
   html += row('Seeing (estimate)', function(x){ var s = seeing(x.jet); return s ? '<td class="' + s[1] + '">' + s[0] + '</td>' : '<td class="tw">–</td>'; });
   html += row('Transparency (estimate)', function(x){ var s = transp(x); return s ? '<td class="' + s[1] + '">' + s[0] + '</td>' : '<td class="tw">–</td>'; });
-  html += row('Moon', function(){ return '<td></td>'; }, 'sec');
   html += row('Moon lit %', item('moon', function(x){ return x.moonLit; }));
   html += row('Moon height °', function(x){ return '<td' + (x.moonAlt > 0 ? '' : ' class="tw"') + '>' + (x.moonAlt > 0 ? Math.round(x.moonAlt) : 'down') + '</td>'; });
   hideTip(); $('grid').innerHTML = html; xDraw(xPin);
@@ -664,7 +658,7 @@ function xDraw(p){
   for (i = 0; i < old.length; i++) old[i].classList.remove('xr', 'xc');
   if (!p) return;
   var rows = g.rows;
-  if (p.r > 0 && rows[p.r] && !rows[p.r].classList.contains('sec')) rows[p.r].classList.add('xr');
+  if (p.r > 0 && rows[p.r]) rows[p.r].classList.add('xr');
   if (p.c > 0) for (i = 0; i < rows.length; i++){ var c = rows[i].cells[p.c]; if (c) c.classList.add('xc'); }
 }
 function xAt(e){ var c = e.target.closest ? e.target.closest('td,th') : null; return c && $('grid').contains(c) ? {r: c.parentNode.rowIndex, c: c.cellIndex} : null; }
