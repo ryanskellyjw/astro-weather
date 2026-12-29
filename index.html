@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- Astro weather v1.9 web : built 29 Dec 2026 : needs internet for the forecast -->
+<!-- Astro weather v2.0 web : built 29 Dec 2026 : needs internet for the forecast -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="v1.9 web">
+<meta name="version" content="v2.0 web">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -20,7 +20,8 @@
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--text);font:400 15px/1.5 var(--body)}
-.wrap{max-width:1400px;margin:0 auto;padding:16px 16px 60px;display:flex;flex-direction:column;gap:16px}
+:root{--z:.8}
+.wrap{zoom:var(--z);max-width:calc(1400px / var(--z));margin:0 auto;padding:16px 16px 60px;display:flex;flex-direction:column;gap:16px}
 h1,h2,h3{font-family:var(--display);font-weight:400;margin:0}
 h2{font-size:22px}
 button,input,select{font:inherit;color:inherit}
@@ -35,6 +36,7 @@ a{color:var(--accent)}
 .top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 20px}
 .top h1{font-size:30px;line-height:1.15}
 .top p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.sizer{display:inline-flex;align-items:center;gap:4px}.sizer .btn{min-width:38px;padding-left:8px;padding-right:8px}.sizer span{font:500 13px var(--mono);color:var(--muted);min-width:42px;text-align:center}
 .top-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .top-actions select{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:38px;max-width:260px}
 .status{border:1px solid var(--line);border-left:3px solid var(--accent);background:var(--panel);border-radius:8px;padding:9px 12px;font-size:14px}
@@ -78,7 +80,7 @@ table.hours td.tw{color:var(--muted)}
 table.hours td.warn{background:var(--maybe);color:var(--maybe-ink)}table.hours td.bad{background:var(--no);color:var(--no-ink)}table.hours td.good{background:var(--go);color:var(--go-ink)}
 .key{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:help;text-align:left;text-decoration:underline dotted;text-decoration-color:var(--accent);text-underline-offset:3px}
 .key:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px}
-#tip{position:fixed;z-index:50;width:340px;max-width:calc(100vw - 24px);background:var(--bg);color:var(--text);border:1px solid var(--accent);border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.45;box-shadow:0 8px 28px rgba(0,0,0,.6)}
+#tip{position:fixed;z-index:50;width:340px;max-width:calc(100vw / var(--z) - 24px);background:var(--bg);color:var(--text);border:1px solid var(--accent);border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.45;box-shadow:0 8px 28px rgba(0,0,0,.6)}
 #tipline{position:fixed;z-index:51;background:var(--accent);pointer-events:none;border-radius:2px}
 #tipline::before{content:"";position:absolute;width:8px;height:8px;border-radius:50%;background:var(--accent)}
 #tipline.h::before{left:-3px;top:-3px}#tipline.v::before{left:-3px;top:-3px}#tipline.vu::before{left:-3px;bottom:-3px}
@@ -97,7 +99,7 @@ table.tg tr.pick{cursor:pointer}table.tg tr.pick:hover td{background:var(--panel
 .tbtn::before{content:"\25B8";display:inline-block;width:1.1em;color:var(--accent)}.tbtn[aria-expanded="true"]::before{content:"\25BE"}
 .tbtn:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px}
 table.tg tr.tdet td{background:var(--panel-2);padding:12px}
-.tdbox{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;position:sticky;left:12px;max-width:calc(100vw - 76px);box-sizing:border-box}
+.tdbox{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;position:sticky;left:12px;max-width:calc(100vw / var(--z) - 76px);box-sizing:border-box}
 .tdbox figure{margin:0;display:flex;flex-direction:column;gap:5px;max-width:min(100%,420px)}
 .tdbox figure img{display:block;max-width:100%;height:auto;max-height:360px;width:auto;border-radius:8px;border:1px solid var(--line);background:#000}
 .tdbox figure img.small{min-width:min(100%,260px);image-rendering:auto}
@@ -179,7 +181,9 @@ table.hours td.miss{box-shadow:inset 0 -4px 0 #e0564a}
   .gonums .f:has(select){grid-column:span 2}.gonums .f select{max-width:62%}
   #sec-7t p{font-size:11.5px}#sec-7t img{max-width:100%;height:auto}
   .foot{font-size:11px}
-  input,select{font-size:16px!important}
+  input,select{font-size:calc(16px / var(--z))!important}
+  .gonums .f input[type=number]{width:calc(48px / var(--z));flex-basis:calc(48px / var(--z))}
+  .sizer span{font-size:12px;min-width:36px}
 }
 @media (max-width:700px){#sec-loc{order:6}#sec-go{order:7}.foot{order:9}}
 </style>
@@ -189,9 +193,10 @@ table.hours td.miss{box-shadow:inset 0 -4px 0 #e0564a}
 <header class="top">
   <div>
     <h1>Astro weather</h1>
-    <p><span id="loc-line"></span> · v1.9 web · times are 24-hour, local to the place</p>
+    <p><span id="loc-line"></span> · v2.0 web · times are 24-hour, local to the place</p>
   </div>
   <div class="top-actions">
+    <span class="sizer" role="group" aria-label="Size of everything on the page"><button type="button" class="btn" id="size-down" aria-label="Make everything smaller">A−</button><span id="size-val" aria-live="polite">80%</span><button type="button" class="btn" id="size-up" aria-label="Make everything bigger">A+</button></span>
     <button class="btn" id="btn-refresh" type="button">Refresh</button>
     <button class="btn" id="btn-red" type="button" aria-pressed="false">Red light</button>
   </div>
@@ -651,21 +656,29 @@ function showTip(b, pin){
   tp.innerHTML = '<b>' + esc(b.getAttribute('data-k')) + '</b><p>' + esc(k[0]) + '</p><p class="use"><span>How to use it:</span> ' + esc(k[1]) + '</p>';
   tp.hidden = false; tipFor = b; tipPinned = !!pin; b.setAttribute('aria-describedby', 'tip');
   b.classList.add('on');
-  var r = b.getBoundingClientRect(), w = tp.offsetWidth, h = tp.offsetHeight, vw = document.documentElement.clientWidth, vh = window.innerHeight;
-  var mid = (r.top + r.bottom) / 2, x = r.right + 34, y, L = ln.style;
+  /* Work in on-screen pixels, then convert, so the box lands in the right place at any page size. */
+  var r = b.getBoundingClientRect(), tr = tp.getBoundingClientRect(), w = tr.width, h = tr.height, vw = document.documentElement.clientWidth, vh = window.innerHeight;
+  var mid = (r.top + r.bottom) / 2, x = r.right + 30, y, lx, ly, lw, lh;
   ln.hidden = false;
-  if (x + w <= vw - 12){
+  if (x + w <= vw - 8){
     /* beside the row name: a short line runs from the name straight into the box */
-    y = Math.max(12, Math.min(mid - 26, vh - h - 12)); if (y > mid - 14) y = mid - 14; if (y + h < mid + 14) y = mid + 14 - h;
-    ln.className = 'h'; L.left = Math.round(r.right + 6) + 'px'; L.top = Math.round(mid - 1) + 'px'; L.width = Math.round(x - r.right - 6) + 'px'; L.height = '2px';
+    y = Math.max(8, Math.min(mid - 22, vh - h - 8)); if (y > mid - 12) y = mid - 12; if (y + h < mid + 12) y = mid + 12 - h;
+    ln.className = 'h'; lx = r.right + 5; ly = mid - 1; lw = x - r.right - 5; lh = 0;
   } else {
     /* narrow screen: the box goes just under the name (or just over it), joined by a short upright line */
-    x = Math.max(12, Math.min(r.left, vw - w - 12)); var lx = Math.round(r.left + Math.min(r.width / 2, 36));
-    if (r.bottom + 24 + h <= vh - 12 || r.top - 24 - h < 12){ y = r.bottom + 24; ln.className = 'v'; L.top = Math.round(r.bottom + 4) + 'px'; L.height = '20px'; }
-    else { y = r.top - 24 - h; ln.className = 'vu'; L.top = Math.round(r.top - 24) + 'px'; L.height = '20px'; }
-    L.left = (lx - 1) + 'px'; L.width = '2px';
+    x = Math.max(8, Math.min(r.left, vw - w - 8)); lx = r.left + Math.min(r.width / 2, 30) - 1; lw = 0; lh = 18;
+    if (r.bottom + 21 + h <= vh - 8 || r.top - 21 - h < 8){ y = r.bottom + 21; ln.className = 'v'; ly = r.bottom + 3; }
+    else { y = r.top - 21 - h; ln.className = 'vu'; ly = r.top - 21; }
   }
-  tp.style.left = Math.round(x) + 'px'; tp.style.top = Math.round(y) + 'px';
+  var c = cal(tp); tp.style.left = ((x - c.x0) / c.kx) + 'px'; tp.style.top = ((y - c.y0) / c.ky) + 'px';
+  var d = cal(ln), L = ln.style; L.left = ((lx - d.x0) / d.kx) + 'px'; L.top = ((ly - d.y0) / d.ky) + 'px';
+  L.width = lw ? (lw / d.kx) + 'px' : '2px'; L.height = lh ? (lh / d.ky) + 'px' : '2px';
+}
+/* How this element's left/top map to on-screen pixels (differs with the page size setting and between browsers). */
+function cal(el){
+  var s = el.style; s.left = '0px'; s.top = '0px'; var a = el.getBoundingClientRect();
+  s.left = '100px'; s.top = '100px'; var b = el.getBoundingClientRect();
+  return {x0: a.left, y0: a.top, kx: (b.left - a.left) / 100 || 1, ky: (b.top - a.top) / 100 || 1};
 }
 $('grid').addEventListener('mouseover', function(e){ var b = e.target.closest ? e.target.closest('.key') : null; if (b && !tipPinned) showTip(b); });
 $('grid').addEventListener('mouseout', function(e){ var b = e.target.closest ? e.target.closest('.key') : null; if (b && !tipPinned && tipFor === b) hideTip(); });
@@ -719,6 +732,17 @@ function setTab(name, focus){
 $('tabs').addEventListener('click', function(e){ var b = e.target.closest('[data-tab]'); if (b) setTab(b.getAttribute('data-tab')); });
 $('tabs').addEventListener('keydown', function(e){ if (e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ e.preventDefault(); setTab($('wrap').getAttribute('data-tab') === 'forecast' ? 'targets' : 'forecast', true); } });
 setTab(load('tab', 'forecast'));
+/* Size of everything: A- and A+ in the header, remembered on this device. */
+var SIZE0 = 80;
+function setSize(p, keep){
+  p = Math.max(50, Math.min(130, Math.round(p / 10) * 10 || SIZE0));
+  document.documentElement.style.setProperty('--z', String(p / 100)); $('size-val').textContent = p + '%';
+  $('size-down').disabled = p <= 50; $('size-up').disabled = p >= 130; hideTip(); if (!keep) save('size', p);
+  return p;
+}
+var sizeNow = setSize(load('size', SIZE0), true);
+$('size-down').addEventListener('click', function(){ sizeNow = setSize(sizeNow - 10); });
+$('size-up').addEventListener('click', function(){ sizeNow = setSize(sizeNow + 10); });
 
 /* Go numbers: every box applies as soon as it is changed; an empty box means that item is not counted */
 var NUMS = ITEMS.map(function(it){ return it[0]; });
