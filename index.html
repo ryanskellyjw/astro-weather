@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<!-- Astro weather v1.8 web : built 28 Dec 2026 : needs internet for the forecast -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="version" content="v1.8 web">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Astro weather">
+<meta name="theme-color" content="#0b1020">
+<title>Astro weather</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#131a2e;--panel-2:#1b2440;--line:#2a3554;--text:#e8ebf5;--muted:#93a0c2;--accent:#f2c66d;--accent-ink:#1b1404;
+--go:#2f9e6a;--go-ink:#04140c;--maybe:#c9962e;--maybe-ink:#1b1404;--no:#7a2f3a;--no-ink:#ffd9de;--clear:#0d2a66;--cloud:#dfe6f5;--cloud-ink:#101522;
+--display:Georgia,"Times New Roman",serif;--body:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;--mono:Consolas,"Cascadia Mono",Menlo,monospace}
+:root[data-night="red"]{--bg:#000;--panel:#0d0000;--panel-2:#190000;--line:#3d0903;--text:#e23a26;--muted:#9c2417;--accent:#c22a18;--accent-ink:#000;
+--go:#b32414;--go-ink:#000;--maybe:#5e1309;--maybe-ink:#e23a26;--no:#200000;--no-ink:#c22a18;--clear:#000;--cloud:#a3200f;--cloud-ink:#000}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:400 15px/1.5 var(--body)}
+.wrap{max-width:1400px;margin:0 auto;padding:16px 16px 60px;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0}
+h2{font-size:22px}
+button,input,select{font:inherit;color:inherit}
+.btn{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer;min-height:38px}
+.btn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.muted{color:var(--muted)}
+[hidden]{display:none!important}
+:root[data-night="red"] img{filter:grayscale(1) sepia(1) saturate(6) hue-rotate(-35deg) brightness(.7)}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 20px}
+.top h1{font-size:30px;line-height:1.15}
+.top p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.top-actions select{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:38px;max-width:260px}
+.status{border:1px solid var(--line);border-left:3px solid var(--accent);background:var(--panel);border-radius:8px;padding:9px 12px;font-size:14px}
+
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);padding:0 4px}
+.nights:empty + .tabs{display:none}
+.tabs button{font:400 19px var(--display);color:var(--muted);background:none;border:1px solid transparent;border-bottom:0;border-radius:10px 10px 0 0;padding:8px 18px;cursor:pointer;margin-bottom:-1px}
+.tabs button:hover{color:var(--text)}
+.tabs button[aria-selected="true"]{color:var(--text);background:var(--panel);border-color:var(--line);box-shadow:inset 0 3px 0 var(--accent)}
+.tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap[data-tab="forecast"] #targets,.wrap[data-tab="targets"] #detail,.wrap[data-tab="targets"] #sec-7t{display:none}
+.nights{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.night{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-width:0}
+.night[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.night>*{pointer-events:none}
+.night .d{font:400 17px var(--display)}
+.pill{display:inline-block;font:700 12px/1 var(--body);letter-spacing:.06em;padding:5px 9px;border-radius:999px;align-self:flex-start}
+.pill.go{background:var(--go);color:var(--go-ink)}.pill.maybe{background:var(--maybe);color:var(--maybe-ink)}.pill.no{background:var(--no);color:var(--no-ink)}
+.night .w{font:500 13px var(--mono)}
+.night .s{font-size:12.5px;color:var(--muted);line-height:1.35}
+.strip{display:flex;gap:1px;height:12px;border-radius:3px;overflow:hidden}
+.strip i{flex:1;display:block}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.facts div{background:var(--panel-2);padding:8px 10px;min-width:0}
+.facts dt{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.facts dd{margin:2px 0 0;font:500 14px/1.35 var(--mono);overflow-wrap:anywhere}
+.facts div.wide dd{font-size:13px}
+@media (min-width:700px){.facts div.wide{grid-column:span 2}}
+.gridwrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table.hours{border-collapse:separate;border-spacing:0;font:500 12.5px/1 var(--mono);font-variant-numeric:tabular-nums;width:100%}
+table.hours th,table.hours td{padding:6px 4px;text-align:center;min-width:40px;border-bottom:1px solid var(--bg);border-right:1px solid var(--bg);white-space:nowrap}
+table.hours th.r{position:sticky;left:0;z-index:1;background:var(--panel);text-align:left;font:400 13px var(--body);color:var(--muted);padding:6px 10px;min-width:150px;border-right:1px solid var(--line)}
+table.hours tr.sec th.r{color:var(--accent);font-family:var(--display);font-size:14px}
+table.hours tr.hd th{background:var(--panel-2);color:var(--text);font-weight:600}
+table.hours tr.hd th.tw{color:var(--muted);font-weight:400}
+table.hours td{background:var(--panel-2)}
+table.hours td.go{background:var(--go);color:var(--go-ink);font-weight:700}table.hours td.maybe{background:var(--maybe);color:var(--maybe-ink);font-weight:700}table.hours td.no{background:var(--no);color:var(--no-ink)}
+table.hours td.tw{color:var(--muted)}
+table.hours td.warn{background:var(--maybe);color:var(--maybe-ink)}table.hours td.bad{background:var(--no);color:var(--no-ink)}table.hours td.good{background:var(--go);color:var(--go-ink)}
+.key{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:help;text-align:left;text-decoration:underline dotted;text-decoration-color:var(--accent);text-underline-offset:3px}
+.key:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px}
+#tip{position:fixed;z-index:50;width:340px;max-width:calc(100vw - 24px);background:var(--bg);color:var(--text);border:1px solid var(--accent);border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.45;box-shadow:0 8px 28px rgba(0,0,0,.6)}
+#tipline{position:fixed;z-index:51;background:var(--accent);pointer-events:none;border-radius:2px}
+#tipline::before{content:"";position:absolute;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+#tipline.h::before{left:-3px;top:-3px}#tipline.v::before{left:-3px;top:-3px}#tipline.vu::before{left:-3px;bottom:-3px}
+.key.on{color:var(--accent)}
+#tip b{display:block;font:400 17px var(--display);margin-bottom:4px}
+#tip p{margin:0 0 8px}#tip p:last-child{margin:0}
+#tip .use{color:var(--muted)}#tip .use span{color:var(--accent);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--muted);align-items:center}
+.legend i{display:inline-block;width:18px;height:10px;border-radius:3px;vertical-align:middle;margin-right:5px}
+table.tg{border-collapse:collapse;width:100%;font-size:14px}
+table.tg th{font:400 12px var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:.06em;text-align:left;padding:4px 8px;border-bottom:1px solid var(--line)}
+table.tg td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.tg td.n{font-family:var(--mono);white-space:nowrap}
+table.tg tr.pick{cursor:pointer}table.tg tr.pick:hover td{background:var(--panel-2)}
+.tbtn{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left}
+.tbtn::before{content:"\25B8";display:inline-block;width:1.1em;color:var(--accent)}.tbtn[aria-expanded="true"]::before{content:"\25BE"}
+.tbtn:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px}
+table.tg tr.tdet td{background:var(--panel-2);padding:12px}
+.tdbox{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;position:sticky;left:12px;max-width:calc(100vw - 76px);box-sizing:border-box}
+.tdbox figure{margin:0;display:flex;flex-direction:column;gap:5px;max-width:min(100%,420px)}
+.tdbox figure img{display:block;max-width:100%;height:auto;max-height:360px;width:auto;border-radius:8px;border:1px solid var(--line);background:#000}
+.tdbox figure img.small{min-width:min(100%,260px);image-rendering:auto}
+.tdbox figcaption{font-size:12px;color:var(--muted)}
+.tdtxt{flex:1 1 240px;min-width:220px;font-size:14px;line-height:1.5}.tdtxt p{margin:0 0 8px}
+.chip{font-size:11.5px;border:1px solid var(--line);border-radius:999px;padding:0 7px;color:var(--muted);white-space:nowrap;margin-left:6px}
+.chip.hot{border-color:var(--accent);color:var(--accent)}
+.rowtools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.rowtools .tgtools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rowtools input[type=search]{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:36px;width:250px;max-width:100%}
+.rowtools select{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:36px}
+#t7{max-width:100%;width:auto;align-self:flex-start;display:block;border-radius:6px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+summary{cursor:pointer;font:400 18px var(--display)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:12px}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.f label{font-size:13px;color:var(--muted)}
+.f input,.f select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:38px;width:100%}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.found{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.found button{text-align:left}
+.foot{color:var(--muted);font-size:13px;max-width:100ch}
+.foot p{margin:0 0 6px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.locrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.locrow label{font:400 18px var(--display)}
+.locrow input{flex:1 1 280px;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:38px}
+.locrow select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:38px;max-width:260px}
+.gonums{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+.gonums .f{flex-direction:row;align-items:center;gap:6px}
+.gonums .f label{font-size:12.5px;white-space:nowrap}
+.gonums .f input[type=number]{font:600 13.5px var(--mono);width:56px;min-height:28px;padding:2px 6px;border-radius:6px}
+.gonums .f select{width:auto;max-width:200px;min-height:28px;padding:2px 6px;border-radius:6px;font-size:13px}
+#sec-go{padding:10px 14px;gap:8px}#sec-go h2{font-size:18px}#sec-go .rowtools .muted{font-size:12.5px}
+#sec-go .btn{min-height:28px;padding:2px 10px;font-size:12.5px}
+.gonums .chk{grid-column:span 2;justify-content:flex-end}
+.gonums .chk label{display:flex;align-items:center;gap:8px;min-height:38px;color:var(--text);font-size:14px;cursor:pointer}
+.gonums .chk input{width:18px;height:18px;min-height:0;padding:0;accent-color:var(--accent)}
+.found{flex-direction:row;flex-wrap:wrap;margin-top:0}
+.found:empty,#place-note:empty,#rules-note:empty{display:none}
+table.hours td.miss{box-shadow:inset 0 -4px 0 #e0564a}
+:root[data-night="red"] table.hours td.miss{box-shadow:inset 0 -4px 0 #e23a26}
+@media (max-width:700px){input,select,button{font-size:16px!important}.top h1{font-size:26px}.wrap{padding:12px 12px 48px}#sec-loc{order:6}#sec-go{order:7}.foot{order:9}.gonums{gap:6px 0}.gonums .f{width:100%;justify-content:space-between}.gonums .f input[type=number]{width:72px}.gonums .f label{white-space:normal;font-size:14px}.gonums .f select{max-width:60%}.nights{grid-template-columns:1fr 1fr}.panel{padding:12px}.tbtn{font-size:14px!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap" data-tab="forecast">
+<header class="top">
+  <div>
+    <h1>Astro weather</h1>
+    <p><span id="loc-line"></span> · v1.8 web · times are 24-hour, local to the place</p>
+  </div>
+  <div class="top-actions">
+    <button class="btn" id="btn-refresh" type="button">Refresh</button>
+    <button class="btn" id="btn-red" type="button" aria-pressed="false">Red light</button>
+  </div>
+</header>
+
+<section class="panel" id="sec-loc" aria-label="Location">
+  <div class="locrow">
+    <label for="place">Location</label>
+    <input id="place" type="search" placeholder="City name, or coordinates like 37.33, -79.52" autocomplete="off">
+    <button class="btn primary" id="btn-place" type="button">Set location</button>
+    <select id="loc-pick" aria-label="Saved places"></select>
+    <button class="btn" id="btn-site-del" type="button" hidden>Remove this place</button>
+  </div>
+  <span class="muted" id="place-note"></span>
+  <div class="found" id="place-found"></div>
+</section>
+
+<section class="panel" id="sec-go" aria-label="Your Go numbers">
+  <div class="rowtools"><h2>Your Go numbers</h2><span class="muted">An hour is a Go when it is fully dark and every number you filled in is met. Leave a box empty to ignore that item. Your numbers are saved on this device.</span></div>
+  <div class="gonums" id="gonums">
+    <div class="f"><label for="r-cloud">Cloud under (%)</label><input id="r-cloud" type="number" min="0" max="101" step="1"></div>
+    <div class="f"><label for="r-rain">Rain chance under (%)</label><input id="r-rain" type="number" min="0" max="101" step="1"></div>
+    <div class="f"><label for="r-wind">Wind under (mph)</label><input id="r-wind" type="number" min="0" max="100" step="1"></div>
+    <div class="f"><label for="r-gust">Gusts under (mph)</label><input id="r-gust" type="number" min="0" max="150" step="1"></div>
+    <div class="f"><label for="r-moon">Moon lit under (%)</label><input id="r-moon" type="number" min="0" max="101" step="1"></div>
+    <div class="f"><label for="r-humid">Humidity under (%)</label><input id="r-humid" type="number" min="0" max="101" step="1"></div>
+    <div class="f"><label for="r-jet">Jet stream under (mph)</label><input id="r-jet" type="number" min="0" max="300" step="1"></div>
+    <div class="f"><label for="r-dewGap">Gap to dew point over (°F)</label><input id="r-dewGap" type="number" min="0" max="60" step="1"></div>
+    <div class="f"><label for="r-vis">Visibility over (miles)</label><input id="r-vis" type="number" min="0" max="99" step="1"></div>
+    <div class="f"><label for="r-temp">Temperature over (°F)</label><input id="r-temp" type="number" min="-60" max="120" step="1"></div>
+    <div class="f"><label for="r-run">Go hours in a row for a GO night</label><input id="r-run" type="number" min="1" max="12" step="1"></div>
+    <div class="f"><label for="r-basis">Cloud number to use</label><select id="r-basis"><option value="avg">Average of the models</option><option value="worst">Cloudiest model (cautious)</option><option value="ecmwf_ifs025">ECMWF only</option><option value="gem_seamless">GEM only</option><option value="gfs_seamless">GFS / HRRR only</option><option value="icon_seamless">ICON only</option><option value="ncep_nbm_conus">NBM only</option></select></div>
+    <div class="f"><label for="r-dark">Fully dark means the Sun is</label><select id="r-dark"><option value="-18">18° under the horizon</option><option value="-12">12° under the horizon</option></select></div>
+    <div class="f"><label for="r-moonBelow">Ignore the Moon while it is lower than (°)</label><input id="r-moonBelow" type="number" min="-5" max="90" step="1"></div>
+  </div>
+  <div class="actions" style="margin-top:0"><button class="btn" id="btn-rules-reset" type="button">Back to my starting numbers</button><span class="muted" id="rules-note"></span></div>
+</section>
+<div class="status" id="status" role="status">Getting the forecast…</div>
+
+<section class="nights" id="nights" aria-label="Next nights"></section>
+<div class="tabs" id="tabs" role="tablist" aria-label="What to show for the chosen night">
+  <button type="button" role="tab" id="tab-forecast" data-tab="forecast" aria-selected="true" aria-controls="detail">Forecast</button>
+  <button type="button" role="tab" id="tab-targets" data-tab="targets" aria-selected="false" aria-controls="targets" tabindex="-1">Targets</button>
+</div>
+
+<section class="panel" id="detail" role="tabpanel" aria-labelledby="tab-forecast" hidden>
+  <div class="rowtools"><h2 id="d-title"></h2><span class="muted" id="d-sub"></span></div>
+  <dl class="facts" id="d-facts"></dl>
+  <div class="gridwrap"><table class="hours" id="grid"></table></div>
+  <div class="legend">
+    <span><i style="background:var(--go)"></i>Go</span><span><i style="background:var(--no)"></i>Misses one of your Go numbers</span>
+    <span><i style="background:var(--clear);outline:1px solid var(--line)"></i>Clear sky</span><span><i style="background:var(--cloud)"></i>Cloud</span>
+    <span>Hover over a row name, or tap it, for what it means and how to use it.</span>
+    <span>Hours without a rating are not fully dark. Seeing and transparency are estimates on their own color scale, explained at the bottom.</span>
+  </div>
+</section>
+
+<section class="panel" id="targets" role="tabpanel" aria-labelledby="tab-targets" hidden>
+  <div class="rowtools"><h2 id="tg-head">Your targets in the Go hours</h2>
+    <div class="tgtools"><input type="search" id="tg-find" placeholder="Find a target: M13, Crab, 7000" aria-label="Find any of your targets" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <select id="tg-show" aria-label="Which targets"><option value="">All targets</option><option value="todo">No finished picture yet</option><option value="month">On your list for this month</option></select></div></div>
+  <p class="muted" id="tg-note" style="margin:0"></p>
+  <div style="overflow-x:auto"><table class="tg" id="tg"></table></div>
+  <p class="muted" id="tg-more" style="margin:0;font-size:13px">Tap a target to see a sky survey picture of it and how it sits in your camera frame. The list shows the best 20 for the night; the Find box looks through all of your targets. Your own pictures, field-of-view charts and notes are in the target guide on your computer.</p>
+</section>
+
+<section class="panel" id="sec-7t">
+  <h2>7Timer chart</h2>
+  <p class="muted" style="margin:0">This is 7Timer's own ASTRO chart for this site, the forecast Xasteria shows, including its seeing and transparency rows. <a href="http://www.7timer.info/doc.php?lang=en">How to read it</a>.</p>
+  <img id="t7" alt="7Timer ASTRO forecast chart for this site">
+  <p class="muted" id="t7-err" style="margin:0" hidden>The 7Timer chart did not load. Check the internet connection, then press Refresh.</p>
+</section>
+
+<div id="tip" role="tooltip" hidden></div>
+<div id="tipline" hidden></div>
+
+<footer class="foot">
+  <p>Weather numbers come from <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0), which carries the GFS / HRRR, ECMWF, GEM, ICON and NBM models. Low, middle and high cloud, wind, dew and rain are from GFS / HRRR. The chart at the bottom is from <a href="http://www.7timer.info/doc.php?lang=en">7Timer</a>. Each target picture is one from the Digitized Sky Survey (DSS2, STScI/NASA, colored and served by CDS in Strasbourg), which is sent that target's sky position. The site's latitude and longitude, rounded to two places, are sent to those two services each time the forecast is fetched.</p>
+  <p>Seeing here is an estimate from the speed of the jet stream at about 34,000 feet: under 50 mph Good, 50 to 85 Average, 85 to 120 Poor, over 120 Bad. Transparency is an estimate from the forecast haze (aerosol) and the water vapor overhead, whichever is worse. Neither is a measured seeing forecast; compare them with the 7Timer rows.</p>
+  <p>Sun and Moon times are calculated on this computer and are good to a few minutes. The forecast refreshes every 30 minutes while the page is open, and the last one is kept so the page still shows something with no signal.</p>
+</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+var TARGETS = [{"id":"M1","title":"M1","name":"Crab Nebula","type":"Supernova remnant","ra":5.575,"dec":22.02,"months":["Jan"],"desc":"The wreck of a star seen exploding in 1054, in Taurus. A small oval of tangled filaments around a pulsar.","mag":8.4,"dims":[7.0,5.0],"alt":"NGC 1952"},{"id":"M2","title":"M2","name":"","type":"Globular cluster","ra":21.558,"dec":-0.82,"desc":"A bright, compact globular cluster in Aquarius, one of the larger ones in the sky.","mag":6.5,"dims":[16.0,16.0]},{"id":"M5","title":"M5","name":"","type":"Globular cluster","ra":15.31,"dec":2.08,"desc":"One of the finest globular clusters in the northern sky, in Serpens, with a dense bright core.","mag":5.7,"dims":[23.0,23.0]},{"id":"M8","title":"M8","name":"Lagoon Nebula","type":"Emission nebula","ra":18.063,"dec":-24.38,"months":["Jul","Aug"],"desc":"A large, bright cloud of glowing hydrogen in Sagittarius, cut by a dark lane and holding the young cluster NGC 6530. It stays low in the south.","mag":5.8,"dims":[90.0,40.0],"alt":"NGC 6523"},{"id":"M12","title":"M12","name":"","type":"Globular cluster","ra":16.787,"dec":-1.95,"desc":"A fairly loose globular cluster in Ophiuchus. M10 sits about 3° away.","mag":6.1,"dims":[16.0,16.0]},{"id":"M13","title":"M13","name":"Hercules Cluster","type":"Globular cluster","ra":16.695,"dec":36.47,"desc":"The showpiece globular cluster of the northern sky, in Hercules: several hundred thousand stars that pass nearly overhead.","mag":5.8,"dims":[20.0,20.0]},{"id":"M15","title":"M15","name":"","type":"Globular cluster","ra":21.5,"dec":12.17,"desc":"A very dense globular cluster in Pegasus with a tightly packed core.","mag":6.3,"dims":[18.0,18.0]},{"id":"M16","title":"M16","name":"Eagle Nebula / Star Queen Nebula / Pillars of Creation","type":"Emission nebula with cluster","ra":18.313,"dec":-13.78,"months":["Aug"],"desc":"A glowing cloud and young star cluster in Serpens. The Pillars of Creation stand at its center.","mag":6.4,"dims":[35,28],"alt":"NGC 6611"},{"id":"M17","title":"M17","name":"Omega / Horseshoe / Swan / Lobster Nebula","type":"Emission nebula","ra":18.347,"dec":-16.18,"months":["Aug"],"desc":"A bright emission nebula in Sagittarius. Its bright bar and hook give it the swan shape.","mag":7.0,"dims":[12.6,12.6],"alt":"NGC 6618"},{"id":"M20","title":"M20","name":"Trifid Nebula","type":"Emission and reflection nebula","ra":18.043,"dec":-23.03,"months":["Jul","Aug"],"desc":"A red emission nebula split by three dark lanes, with a blue reflection nebula on its north side. It sits 1.5° from the Lagoon in Sagittarius.","mag":8.5,"dims":[28.0,28.0],"alt":"NGC 6514"},{"id":"M22","title":"M22","name":"","type":"Globular cluster","ra":18.607,"dec":-23.9,"desc":"One of the brightest globular clusters in the sky, large and loose, in Sagittarius. It stays low in the south.","mag":5.2,"dims":[32.0,32.0]},{"id":"M27","title":"M27","name":"Dumbbell Nebula (AKA Apple Core)","type":"Planetary nebula","ra":19.993,"dec":22.72,"months":["Aug","Sep"],"done":1,"desc":"A large, bright planetary nebula in Vulpecula with an apple-core shape. Longer total exposure fills in the fainter outer ears.","mag":7.4,"dims":[8.0,5.7],"alt":"NGC 6853"},{"id":"M31","title":"M31","name":"Andromeda Galaxy","type":"Spiral galaxy","ra":0.697,"dec":41.27,"months":["Oct","Nov"],"done":1,"desc":"The nearest large spiral galaxy. It spans roughly 3° of sky, six full Moons wide, with M32 and M110 beside it.","mag":3.44,"dims":[177.83,69.66],"alt":"NGC 224"},{"id":"M32","title":"M32","name":"","type":"Dwarf elliptical galaxy","ra":0.713,"dec":40.87,"desc":"A small, bright companion galaxy sitting right against Andromeda's disk. It lands in the same frame as M31.","mag":8.1,"dims":[8.5,6.5]},{"id":"M33","title":"M33","name":"Triangulum Galaxy","type":"Spiral galaxy","ra":1.565,"dec":30.65,"months":["Nov"],"desc":"A big face-on spiral in Triangulum, third largest in our Local Group. Its light is spread thin, with pink star-forming knots such as NGC 604.","mag":5.72,"dims":[73.0,45.0],"alt":"NGC 598"},{"id":"M42","title":"M42","name":"Orion Nebula","type":"Emission nebula","ra":5.59,"dec":-5.45,"months":["Dec"],"desc":"The brightest nebula in the sky, in Orion's sword, lit by the Trapezium stars. The core overexposes quickly, so it rewards a mix of short and long frames.","mag":4.0,"dims":[90.0,60.0],"alt":"NGC 1976"},{"id":"M45","title":"M45","name":"Pleiades Star Cluster","type":"Open cluster with reflection nebula","ra":3.783,"dec":24.12,"months":["Dec"],"desc":"A bright young star cluster in Taurus wrapped in faint blue reflection nebulosity.","mag":1.2,"dims":[110,110],"alt":"NGC 1432"},{"id":"M51","title":"M51","name":"Whirlpool Galaxy","type":"Spiral galaxy","ra":13.5,"dec":47.18,"months":["May","Jun"],"done":1,"desc":"A face-on spiral with sharply drawn arms, tugging on its small companion NGC 5195. It sits near the end of the Big Dipper's handle.","mag":8.36,"dims":[13.71,11.67],"alt":"NGC 5194"},{"id":"M57","title":"M57","name":"Ring Nebula","type":"Planetary nebula","ra":18.893,"dec":33.03,"months":["Aug"],"done":1,"desc":"A small, bright smoke ring in Lyra between Beta and Gamma Lyrae. Its surface brightness is very high, so it shows up in short frames.","mag":8.8,"dims":[1.4,1.0],"alt":"NGC 6720"},{"id":"M58","title":"M58","name":"","type":"Barred spiral galaxy","ra":12.628,"dec":11.82,"months":["May"],"desc":"A barred spiral in the Virgo Cluster, with several other galaxies scattered around it.","mag":9.66,"dims":[5.5,4.5],"alt":"NGC 4579"},{"id":"M61","title":"M61","name":"","type":"Spiral galaxy","ra":12.365,"dec":4.47,"months":["May"],"desc":"A face-on barred spiral in Virgo with well-defined arms.","mag":9.65,"dims":[6.89,6.56],"alt":"NGC 4303"},{"id":"M63","title":"M63","name":"Sunflower Galaxy","type":"Spiral galaxy","ra":13.263,"dec":42.03,"months":["May"],"desc":"A spiral in Canes Venatici whose arms break into many short patches, like the head of a sunflower.","mag":8.59,"dims":[11.83,7.16],"alt":"NGC 5055"},{"id":"M64","title":"M64","name":"Blackeye Galaxy / Evil Eye Galaxy / Sleeping Beauty Galaxy","type":"Spiral galaxy","ra":12.945,"dec":21.68,"months":["May"],"desc":"A spiral in Coma Berenices with a dark band of dust across its bright center.","mag":8.52,"dims":[10.52,5.33],"alt":"NGC 4826"},{"id":"M65","title":"M65","name":"","type":"Spiral galaxy","ra":11.315,"dec":13.08,"months":["Apr","May"],"desc":"A tilted spiral in Leo and one of the Leo Triplet, with M66 and NGC 3628.","mag":9.32,"dims":[7.64,1.5],"alt":"NGC 3623"},{"id":"M66","title":"M66","name":"","type":"Spiral galaxy","ra":11.337,"dec":12.98,"months":["Apr","May"],"desc":"The brightest member of the Leo Triplet, with arms pulled out of shape by its neighbors.","mag":8.92,"dims":[10.28,4.61],"alt":"NGC 3627"},{"id":"M72","title":"M72","name":"","type":"Globular cluster","ra":20.892,"dec":-12.53,"desc":"A small, faint globular cluster in Aquarius, among the dimmest in Messier's list.","mag":9.2,"dims":[6.6,6.6]},{"id":"M74","title":"M74","name":"","type":"Spiral galaxy","ra":1.612,"dec":15.78,"months":["Nov"],"desc":"A face-on spiral in Pisces with two clean arms. Its light is spread very thin, which makes it one of the hardest Messier objects.","mag":9.46,"dims":[10.2,9.5],"alt":"NGC 628"},{"id":"M76","title":"M76","name":"Little Dumbbell / Butterfly Nebulae / Cork Nebula","type":"Planetary nebula","ra":1.707,"dec":51.57,"months":["Nov"],"desc":"A small planetary nebula in Perseus: a bright bar with fainter lobes on each side.","mag":10.1,"dims":[2.7,1.8],"alt":"NGC 650"},{"id":"M77","title":"M77","name":"","type":"Spiral galaxy","ra":2.712,"dec":0.03,"months":["Nov","Dec"],"desc":"A bright spiral in Cetus with an active core. The center is compact and bright; the outer arms are faint. NGC 1055 is half a degree away.","mag":9.6,"dims":[6.1,5.62],"alt":"NGC 1068"},{"id":"M78","title":"M78","name":"","type":"Reflection nebula","ra":5.778,"dec":0.05,"months":["Jan"],"desc":"The brightest reflection nebula in the sky, a blue glow in Orion crossed by dark dust, with NGC 2071 beside it.","mag":8.0,"dims":[8.0,6.0],"alt":"NGC 2068"},{"id":"M81","title":"M81","name":"Bode's Nebula","type":"Spiral galaxy","ra":9.927,"dec":69.07,"months":["Mar","Apr"],"done":1,"desc":"A large, bright spiral in Ursa Major. M82 lies 37 arcminutes to its north.","mag":6.94,"dims":[21.63,11.25],"alt":"NGC 3031"},{"id":"M82","title":"M82","name":"Cigar Galaxy","type":"Starburst galaxy","ra":9.93,"dec":69.68,"months":["Mar","Apr"],"desc":"An edge-on galaxy in Ursa Major with red hydrogen plumes blowing out of its center.","mag":8.41,"dims":[10.99,5.11],"alt":"NGC 3034"},{"id":"M83","title":"M83","name":"Southern Pinwheel Galaxy","type":"Barred spiral galaxy","ra":13.617,"dec":-29.87,"months":["May","Jun"],"desc":"A fine face-on barred spiral in Hydra. It stays very low in the south from Virginia.","mag":7.52,"dims":[13.61,13.21],"alt":"NGC 5236"},{"id":"M86","title":"M86","name":"Markarian's Chain of Galaxies","type":"Galaxy chain","ra":12.437,"dec":12.95,"months":["May"],"flag":"DO THIS ONE!!!!","desc":"M86 and M84 start Markarian's Chain, a curved line of about eight galaxies in the heart of the Virgo Cluster, running roughly 1.5° across the sky.","mag":8.79,"dims":[90,30]},{"id":"M88","title":"M88","name":"","type":"Spiral galaxy","ra":12.535,"dec":14.43,"months":["May"],"desc":"A tilted, many-armed spiral in Coma Berenices on the edge of the Virgo Cluster.","mag":9.6,"dims":[8.65,4.38],"alt":"NGC 4501"},{"id":"M90","title":"M90","name":"","type":"Spiral galaxy","ra":12.613,"dec":13.17,"months":["May"],"desc":"A large spiral in the Virgo Cluster with smooth, tightly wound arms.","mag":9.54,"dims":[9.12,3.82],"alt":"NGC 4569"},{"id":"M91","title":"M91","name":"","type":"Barred spiral galaxy","ra":12.592,"dec":14.5,"months":["May"],"desc":"A barred spiral in Coma Berenices, one of the fainter Messier galaxies.","mag":10.2,"dims":[5.4,4.4],"alt":"NGC 4548"},{"id":"M94","title":"M94","name":"Cat's Eye Galaxy","type":"Spiral galaxy","ra":12.848,"dec":41.13,"months":["Jul","Aug"],"desc":"A compact spiral in Canes Venatici with a very bright inner ring of new stars and a faint outer ring.","mag":8.24,"dims":[7.74,6.68],"alt":"NGC 4736"},{"id":"M95","title":"M95","name":"","type":"Barred spiral galaxy","ra":10.733,"dec":11.7,"months":["Apr"],"desc":"A barred spiral in Leo with a ring around its core. M96 is 42 arcminutes away.","mag":9.73,"dims":[7.23,4.45],"alt":"NGC 3351"},{"id":"M96","title":"M96","name":"","type":"Spiral galaxy","ra":10.78,"dec":11.82,"months":["Apr"],"desc":"The brightest galaxy of its group in Leo. M95 is 42 arcminutes to the west and M105 is 48 arcminutes to the north.","mag":9.25,"dims":[8.26,5.51],"alt":"NGC 3368"},{"id":"M97","title":"M97","name":"Owl Nebula","type":"Planetary nebula","ra":11.247,"dec":55.02,"months":["Apr","May"],"desc":"A round planetary nebula in Ursa Major with two dark patches for eyes. The galaxy M108 is 48 arcminutes away.","mag":9.9,"dims":[3.4,3.3],"alt":"NGC 3587"},{"id":"M98","title":"M98","name":"","type":"Spiral galaxy","ra":12.232,"dec":14.92,"months":["May"],"desc":"A long, nearly edge-on spiral in Coma Berenices.","mag":10.14,"dims":[11.04,2.66],"alt":"NGC 4192"},{"id":"M99","title":"M99","name":"","type":"Spiral galaxy","ra":12.315,"dec":14.43,"months":["May"],"desc":"A face-on spiral in Coma Berenices with one arm that swings wider than the others.","mag":9.87,"dims":[5.4,4.8],"alt":"NGC 4254"},{"id":"M100","title":"M100","name":"","type":"Spiral galaxy","ra":12.383,"dec":15.83,"months":["May"],"desc":"A face-on spiral with two strong arms, one of the brightest galaxies in the Virgo Cluster.","mag":9.35,"dims":[7.0,6.0],"alt":"NGC 4321"},{"id":"M101","title":"M101","name":"Pinwheel Galaxy","type":"Spiral galaxy","ra":14.053,"dec":54.35,"months":["May","Jun"],"desc":"A large face-on spiral in Ursa Major. Its light is spread thin, so it needs a dark sky and long total exposure.","mag":7.86,"dims":[23.99,23.07],"alt":"NGC 5457"},{"id":"M102","title":"M102","name":"","type":"Lenticular galaxy","ra":15.108,"dec":55.77,"months":["Jun"],"desc":"Usually taken to be NGC 5866 in Draco: an edge-on disk galaxy with a thin dark dust lane.","mag":9.89,"dims":[6.31,2.72],"alt":"NGC 5866"},{"id":"M104","title":"M104","name":"Sombrero Galaxy","type":"Spiral galaxy","ra":12.667,"dec":-11.62,"months":["May"],"desc":"An edge-on galaxy in Virgo with a large central bulge and a dark dust lane, like the brim of a hat.","mag":8.0,"dims":[8.45,4.91],"alt":"NGC 4594"},{"id":"M106","title":"M106","name":"","type":"Spiral galaxy","ra":12.315,"dec":47.32,"months":["May"],"desc":"A large spiral in Canes Venatici with an active core. The edge-on galaxy NGC 4217 sits nearby.","mag":8.41,"dims":[16.98,7.24],"alt":"NGC 4258"},{"id":"M108","title":"M108","name":"","type":"Spiral galaxy","ra":11.192,"dec":55.67,"months":["May"],"desc":"A nearly edge-on, mottled spiral in Ursa Major, 48 arcminutes from the Owl Nebula.","mag":10.06,"dims":[8.0,1.0],"alt":"NGC 3556"},{"id":"M109","title":"M109","name":"","type":"Barred spiral galaxy","ra":11.96,"dec":53.38,"months":["Apr","May"],"desc":"A barred spiral in Ursa Major, 40 arcminutes from the bright star Phecda in the Big Dipper's bowl.","mag":9.88,"dims":[8.07,5.64],"alt":"NGC 3992"},{"id":"M110","title":"M110","name":"","type":"Dwarf elliptical galaxy","ra":0.673,"dec":41.68,"months":["Oct","Nov"],"desc":"A dwarf elliptical companion of the Andromeda Galaxy. It lands in the same frame as M31.","mag":8.5,"dims":[17.0,10.0]},{"id":"NGC40","title":"NGC 40","name":"Bow Tie Nebula","type":"Planetary nebula","ra":0.217,"dec":72.52,"months":["Oct","Nov"],"desc":"A small planetary nebula in Cepheus: a red shell around a bright central star. It never sets from Virginia.","mag":11.89,"dims":[0.8,0.8]},{"id":"NGC246","title":"NGC 246","name":"Skull Nebula / Pac Man Nebula","type":"Planetary nebula","ra":0.783,"dec":-11.87,"months":["Oct","Nov"],"desc":"A large, faint, mottled planetary nebula in Cetus with a few stars shining through it.","mag":10.9,"dims":[4.6,4.0],"alt":"Caldwell 56"},{"id":"NGC253","title":"NGC 253","name":"Sculptor Galaxy","type":"Starburst galaxy","ra":0.793,"dec":-25.29,"months":["Oct","Nov"],"desc":"The Sculptor Galaxy: a big, bright, nearly edge-on spiral full of dust. It stays low in the south.","mag":8.03,"dims":[26.79,4.58]},{"id":"NGC1055","title":"NGC 1055","name":"Looks like a mini Sombrero Galaxy","type":"Spiral galaxy","ra":2.697,"dec":0.44,"months":["Nov","Dec"],"desc":"An edge-on spiral with a dust lane, half a degree from M77.","mag":11.4,"dims":[7.6,2.7]},{"id":"NGC1360","title":"NGC 1360","name":"Robin's Egg Nebula","type":"Planetary nebula","ra":3.553,"dec":-25.87,"months":["Dec"],"desc":"A large blue-green planetary nebula in Fornax. It stays low in the south.","mag":9.4,"dims":[11.0,7.5]},{"id":"NGC1501","title":"NGC 1501","name":"Oyster Nebula","type":"Planetary nebula","ra":4.117,"dec":60.92,"months":["Dec"],"desc":"A small bluish planetary nebula in Camelopardalis with a bright central star.","mag":11.5,"dims":[0.87,0.87]},{"id":"NGC1514","title":"NGC 1514","name":"Crystal Ball Nebula","type":"Planetary nebula","ra":4.155,"dec":30.78,"months":["Dec"],"desc":"A planetary nebula in Taurus that looks like a hazy shell around a bright star.","mag":10.19,"dims":[2.2,2.2]},{"id":"NGC1535","title":"NGC 1535","name":"Cleopatra's Eye","type":"Planetary nebula","ra":4.238,"dec":-12.74,"months":["Dec"],"desc":"A small, bright blue planetary nebula in Eridanus with a double shell.","mag":9.6,"dims":[0.35,0.35]},{"id":"NGC1569","title":"NGC 1569","name":"","type":"Dwarf irregular galaxy","ra":4.513,"dec":64.85,"months":["Jan","Dec"],"desc":"A nearby dwarf galaxy in Camelopardalis in the middle of a burst of star formation.","mag":11.03,"dims":[3.91,2.16]},{"id":"NGC1977","title":"NGC 1977","name":"Running Man Nebula","type":"Reflection nebula","ra":5.588,"dec":-4.83,"months":["Jan"],"desc":"A blue reflection nebula half a degree north of the Orion Nebula. Dark dust in front of it makes the running figure.","mag":7.0,"dims":[40.0,25.0]},{"id":"NGC2024","title":"NGC 2024","name":"Flame Nebula","type":"Emission nebula","ra":5.698,"dec":-1.85,"months":["Jan"],"desc":"An emission nebula right beside Alnitak, the east star of Orion's Belt, split by dark lanes. It shares a frame with the Horsehead.","mag":6.8,"dims":[30.0,30.0]},{"id":"NGC2174","title":"NGC 2174","name":"Monkey Head Nebula","type":"Emission nebula","ra":6.157,"dec":20.5,"months":["Jan"],"desc":"A round emission nebula on the Orion and Gemini border whose dark lanes outline a monkey's face.","mag":6.8,"dims":[40.0,30.0]},{"id":"NGC2207","title":"NGC 2207","name":"","type":"Interacting galaxies","ra":6.273,"dec":-21.37,"months":["Jan"],"desc":"Two spiral galaxies, NGC 2207 and IC 2163, caught passing each other in Canis Major.","mag":10.65,"dims":[4.86,2.71]},{"id":"NGC2238","title":"NGC 2238","name":"Rosette Nebula","type":"Emission nebula","ra":6.533,"dec":5.0,"months":["Jan","Feb"],"desc":"A huge ring of glowing hydrogen in Monoceros around the star cluster NGC 2244.","mag":6.0,"dims":[126.0,115.0]},{"id":"NGC2264","title":"NGC 2264","name":"Cone Nebula","type":"Emission nebula with cluster","ra":6.683,"dec":9.88,"months":["Jan","Feb"],"desc":"The Christmas Tree Cluster and its nebulosity in Monoceros, with the dark Cone at the south end.","mag":3.9,"dims":[20,10]},{"id":"NGC2371","title":"NGC 2371","name":"Double Bubble Nebula","type":"Planetary nebula","ra":7.427,"dec":29.48,"months":["Feb"],"desc":"A two-lobed planetary nebula in Gemini that carries two NGC numbers, 2371 and 2372.","mag":11.2,"dims":[0.73,0.73]},{"id":"NGC2392","title":"NGC 2392","name":"Lion's Head Nebula / Eskimo Nebula / Clown Face Nebula","type":"Planetary nebula","ra":7.487,"dec":20.91,"months":["Feb"],"desc":"A small, bright planetary nebula in Gemini with a bright inner shell and a fringed outer one.","mag":9.61,"dims":[0.33,0.33],"alt":"Caldwell 39"},{"id":"NGC2438","title":"NGC 2438","name":"","type":"Planetary nebula","ra":7.697,"dec":-14.74,"months":["Feb"],"desc":"A planetary nebula that appears inside the open cluster M46 in Puppis, though it is not part of it.","mag":10.8,"dims":[1.07,1.07]},{"id":"NGC2841","title":"NGC 2841","name":"","type":"Spiral galaxy","ra":9.367,"dec":50.98,"months":["Mar","Apr"],"desc":"A spiral in Ursa Major with tightly wound, patchy arms and no clear grand pattern.","mag":10.09,"dims":[6.9,3.31]},{"id":"NGC2903","title":"NGC 2903","name":"","type":"Barred spiral galaxy","ra":9.537,"dec":21.5,"months":["Mar","Apr"],"desc":"A bright barred spiral in Leo, one of the best galaxies Messier missed.","mag":9.75,"dims":[11.94,5.28]},{"id":"NGC3115","title":"NGC 3115","name":"Spindle Galaxy","type":"Lenticular galaxy","ra":10.087,"dec":-7.72,"months":["Apr"],"desc":"A bright edge-on disk galaxy in Sextans shaped like a spindle.","mag":11.0,"dims":[7.1,3.01]},{"id":"NGC3184","title":"NGC 3184","name":"","type":"Spiral galaxy","ra":10.305,"dec":41.42,"months":["Mar","Apr"],"desc":"A face-on spiral in Ursa Major close to the star Mu Ursae Majoris.","mag":10.04,"dims":[7.4,7.18]},{"id":"NGC3242","title":"NGC 3242","name":"Ghost of Jupiter","type":"Planetary nebula","ra":10.413,"dec":-18.63,"months":["Apr"],"desc":"A bright blue-green planetary nebula in Hydra, about as wide as Jupiter looks in a telescope.","mag":8.6,"dims":[0.42,0.42],"alt":"Caldwell 59"},{"id":"NGC3372","title":"NGC 3372","name":"Carina Nebula","type":"Emission nebula","ra":10.75,"dec":-59.87,"desc":"The Carina Nebula, one of the largest nebulae in the sky. It never rises from Virginia.","mag":3.0,"dims":[120.0,120.0]},{"id":"NGC3576","title":"NGC 3576","name":"The Statue of Liberty Nebula","type":"Emission nebula","ra":11.2,"dec":-61.37,"desc":"An emission nebula in Carina, deep in the southern sky. It never rises from Virginia.","dims":[3.0,3.0]},{"id":"NGC3603","title":"NGC 3603","name":"The Giant Nebula","type":"Emission nebula","ra":11.25,"dec":-61.27,"desc":"A giant star-forming cloud in Carina, deep in the southern sky. It never rises from Virginia.","dims":[3.3,3.3]},{"id":"NGC3628","title":"NGC 3628","name":"Hamburger Galaxy","type":"Spiral galaxy","ra":11.338,"dec":13.59,"desc":"An edge-on spiral with a thick dust lane, the third member of the Leo Triplet with M65 and M66."},{"id":"NGC4414","title":"NGC 4414","name":"","type":"Spiral galaxy","ra":12.44,"dec":31.22,"months":["May"],"desc":"A dusty spiral in Coma Berenices with patchy arms.","mag":10.12,"dims":[1.95,1.12]},{"id":"NGC4490","title":"NGC 4490","name":"Cocoon Galaxy","type":"Interacting galaxies","ra":12.51,"dec":41.64,"months":["May"],"desc":"A distorted barred spiral in Canes Venatici being pulled by its small neighbor NGC 4485.","mag":9.79,"dims":[6.71,1.65]},{"id":"NGC4565","title":"NGC 4565","name":"The Needle Galaxy","type":"Spiral galaxy","ra":12.605,"dec":25.99,"months":["May"],"desc":"The classic thin edge-on spiral, in Coma Berenices, with a dust lane running its full length.","mag":9.6,"dims":[16.75,2.89]},{"id":"NGC4567.5","title":"NGC 4567 & 4568","name":"V Galaxies","type":"Interacting galaxies","ra":12.608,"dec":11.25,"months":["May"],"desc":"A pair of overlapping spirals in Virgo that make a V shape.","mag":12.09,"dims":[5.5,3.0]},{"id":"NGC4631","title":"NGC 4631","name":"Whale Galaxy","type":"Spiral galaxy","ra":12.702,"dec":32.54,"months":["May"],"desc":"The Whale Galaxy: a big edge-on galaxy in Canes Venatici with the small companion NGC 4627 on its back.","mag":9.19,"dims":[14.45,2.2]},{"id":"NGC4725","title":"NGC 4725","name":"","type":"Barred spiral galaxy","ra":12.84,"dec":25.5,"months":["May"],"desc":"A barred spiral in Coma Berenices with a ring and a single main arm.","mag":9.4,"dims":[9.71,7.1]},{"id":"NGC5128","title":"NGC 5128","name":"Centaurus A Galaxy","type":"Peculiar galaxy","ra":13.425,"dec":-43.02,"months":["May"],"desc":"Centaurus A: a bright round galaxy crossed by a broad dark dust band. From Virginia it only skims the southern horizon.","mag":6.84,"dims":[25.88,19.77],"alt":"Caldwell 77"},{"id":"NGC5907","title":"NGC 5907","name":"Splinter Galaxy","type":"Spiral galaxy","ra":15.265,"dec":56.33,"months":["Jun","Jul"],"desc":"A very thin edge-on spiral in Draco.","mag":11.4,"dims":[11.3,1.75]},{"id":"NGC6210","title":"NGC 6210","name":"Turtle Nebula","type":"Planetary nebula","ra":16.742,"dec":23.8,"months":["Jul"],"desc":"A small, bright planetary nebula in Hercules.","mag":9.65,"dims":[0.35,0.35]},{"id":"NGC6543","title":"NGC 6543","name":"Cat's Eye Nebula","type":"Planetary nebula","ra":17.977,"dec":66.63,"months":["Jul","Aug"],"desc":"A bright planetary nebula in Draco with a much larger, fainter outer halo. It never sets from Virginia.","mag":9.01,"dims":[0.33,0.33],"alt":"Caldwell 6"},{"id":"NGC6572","title":"NGC 6572","name":"Blue Racquetball / Emerald Nebula / Green Nebula / Turquoise Orb","type":"Planetary nebula","ra":18.202,"dec":6.85,"months":["Aug"],"desc":"A tiny but very bright green-blue planetary nebula in Ophiuchus.","mag":8.1,"dims":[0.18,0.18]},{"id":"NGC6781","title":"NGC 6781","name":"","type":"Planetary nebula","ra":19.308,"dec":6.54,"months":["Aug","Sep"],"desc":"A round, fairly faint planetary nebula in Aquila.","mag":11.4,"dims":[1.8,1.8]},{"id":"NGC6818","title":"NGC 6818","name":"Little Gem Nebula","type":"Planetary nebula","ra":19.733,"dec":-14.15,"months":["Aug","Sep"],"desc":"A small planetary nebula in Sagittarius.","mag":9.3,"dims":[0.77,0.77]},{"id":"NGC6826","title":"NGC 6826","name":"Blinking Nebula","type":"Planetary nebula","ra":19.747,"dec":50.52,"months":["Aug","Sep"],"desc":"A small planetary nebula in Cygnus with a bright central star.","mag":9.44,"dims":[0.42,0.42],"alt":"Caldwell 15"},{"id":"NGC6888","title":"NGC 6888","name":"Crescent Nebula","type":"Emission nebula","ra":20.2,"dec":38.35,"months":["Sep"],"desc":"A shell of gas blown out by a massive star in Cygnus. A narrowband filter brings it out of the crowded star field.","mag":7.4,"dims":[20.0,10.0],"alt":"Caldwell 27"},{"id":"NGC6960","title":"NGC 6960","name":"Western Veil Nebula","type":"Supernova remnant","ra":20.76,"dec":30.72,"months":["Sep"],"desc":"The western arc of the Veil Nebula in Cygnus, a thin strand running past the star 52 Cygni.","mag":7.0,"dims":[70,6],"alt":"Caldwell 34"},{"id":"NGC7000","title":"NGC 7000","name":"North America Nebula","type":"Emission nebula","ra":20.983,"dec":44.33,"months":["Oct"],"desc":"A huge emission nebula near Deneb in Cygnus shaped like the continent. The Cygnus Wall is its most detailed part.","mag":4.0,"dims":[120.0,100.0]},{"id":"NGC7009","title":"NGC 7009","name":"Saturn Nebula","type":"Planetary nebula","ra":21.07,"dec":-11.36,"months":["Oct"],"desc":"A small, bright planetary nebula in Aquarius with a faint handle on each side, like Saturn seen edge-on.","mag":8.0,"dims":[0.9,0.9],"alt":"Caldwell 55"},{"id":"NGC7293","title":"NGC 7293","name":"Helix Nebula / Eye of God","type":"Planetary nebula","ra":22.493,"dec":-20.84,"months":["Oct"],"desc":"The nearest bright planetary nebula, in Aquarius. It is large with its light spread thin, and it stays low in the south.","mag":7.3,"dims":[16,12],"alt":"Caldwell 63"},{"id":"NGC7662","title":"NGC 7662","name":"Blue Snowball Nebula","type":"Planetary nebula","ra":23.432,"dec":42.54,"months":["Oct","Nov"],"done":1,"desc":"A small, bright blue planetary nebula in Andromeda.","mag":8.3,"dims":[1.07,1.07],"alt":"Caldwell 22"},{"id":"C9","title":"Caldwell 9","name":"Cave Nebula","type":"Emission nebula","ra":22.95,"dec":62.62,"months":["Oct"],"desc":"A faint mix of glowing gas and dark dust in Cepheus. It needs a dark sky and long total exposure.","mag":7.7,"dims":[50.0,30.0]},{"id":"B33","title":"Barnard 33","name":"Horsehead Nebula","type":"Dark nebula","ra":5.682,"dec":-2.46,"months":["Jan"],"desc":"A dark cloud shaped like a horse's head in front of the red glow of IC 434, just south of Alnitak in Orion's Belt.","mag":6.8,"dims":[30.0,30.0]},{"id":"Abell21","title":"Abell 21","name":"Medusa Nebula","type":"Planetary nebula","ra":7.483,"dec":13.25,"months":["Feb"],"desc":"A large, very faint crescent-shaped planetary nebula in Gemini. It needs a narrowband filter and long total exposure.","mag":15.99,"dims":[10.25,10.25]},{"id":"UMa","title":"Ursa Major","name":"The Great Bear","type":"Constellation","ra":11.3,"dec":50.7,"months":["Apr","May"],"desc":"The Great Bear, which holds the Big Dipper. It is a camera-lens target, far too wide for a telescope frame.","wide":1},{"id":"Abell1689","title":"Abell 1689","name":"Galaxy cluster","type":"Galaxy cluster","ra":13.192,"dec":-1.34,"desc":"A very distant cluster of galaxies in Virgo, about 2.2 billion light-years away, known for bending the light of galaxies behind it. Its members are faint specks.","dims":[3.33,3.22]},{"id":"V838","title":"V838 Monocerotis","name":"","type":"Variable star","ra":7.068,"dec":-3.85,"desc":"A star in Monoceros that flared up in 2002 and lit the dust around it. The light echo has since faded and a faint red star is what remains."},{"id":"Cartwheel","title":"Cartwheel Galaxy","name":"ESO 350-40","type":"Ring galaxy","ra":0.628,"dec":-33.72,"desc":"A ring-shaped galaxy in Sculptor about 500 million light-years away. It is tiny, faint and low in the south.","mag":15.2,"dims":[1.47,1.21]},{"id":"Mz3","title":"Menzel 3 (Mz3)","name":"Ant Nebula","type":"Planetary nebula","ra":16.287,"dec":-51.99,"desc":"A two-lobed planetary nebula in the southern constellation Norma. From Virginia it barely clears the horizon.","mag":13.8,"dims":[1.0,1.0]},{"id":"MilkyWay","title":"Milky Way","name":"Our galaxy","type":"Our galaxy","ra":17.76,"dec":-29.0,"desc":"The band of our own galaxy. It is a camera-lens target; the bright core in Sagittarius is the part most people photograph.","wide":1},{"id":"NGC6946","title":"NGC 6946","name":"Fireworks Galaxy","type":"Spiral galaxy","ra":20.582,"dec":60.15,"desc":"A face-on spiral on the Cepheus and Cygnus border, seen through the Milky Way's star fields. It has hosted many supernovae.","mag":9.6,"dims":[11.5,9.8]},{"id":"NGC7635","title":"NGC 7635","name":"Bubble Nebula","type":"Emission nebula","ra":23.345,"dec":61.2,"desc":"A bubble of gas blown by a hot star in Cassiopeia, set inside a larger cloud of glowing hydrogen.","mag":10.0,"dims":[15.0,8.0]}];
+var PICS = {};
+var openT = null;
+var HOME = {name: 'Bedford County, VA', lat: 37.33, lon: -79.52};
+var MODELS = [['gfs_seamless','GFS / HRRR'],['ecmwf_ifs025','ECMWF'],['gem_seamless','GEM (Canada)'],['icon_seamless','ICON'],['ncep_nbm_conus','NBM blend']];
+/* key, label, direction: '<' means Go when under the number, '>' means Go when over it */
+/* The key: what each row of the hour grid is, and how to use it. */
+var KEY = {
+  'Hour': ['The hour of the night at this place, on a 24-hour clock.', 'Dimmed hours are not fully dark yet, so they get no rating.'],
+  'Rating': ['GO when the hour is fully dark and every Go number you filled in is met. NO when at least one is missed.', 'Hover over a NO to see which numbers it missed. A red cell further down the same column shows the same thing.'],
+  'Cloud used for rating %': ['The one cloud number that is checked against your Cloud Go number. It comes from the five models below, by the method picked in “Cloud number to use” (the average, unless you change it).', 'This is the row that decides Go or No for cloud. If the five models below disagree a lot, trust it less.'],
+  'GFS / HRRR %': ['Two American models from NOAA. HRRR is a fine 2-mile grid that is rerun every hour but only reaches about two days ahead. GFS is a coarser 8-mile global model that reaches 16 days. This row uses HRRR for the near hours and GFS after that.', 'The best row for tonight and tomorrow night, when HRRR is in play. Past two days it is GFS alone, which is fair on big weather systems and weak on patchy cloud.'],
+  'ECMWF %': ['The European Centre’s global model, on a grid of about 15 miles, rerun every 6 hours and reaching 15 days.', 'Generally the most accurate model three to seven nights out. Lean on it for planning later in the week. Its grid is coarse, so it can miss small local cloud.'],
+  'GEM (Canada) %': ['Canada’s weather model: a 6-mile North America model for the first three and a half days, then a 9-mile global model out to 10 days. It is the model behind Astrospheric’s cloud forecast and the Clear Sky Chart.', 'The astronomer’s usual standby for the next two or three nights. If GEM says clear and the others agree, the night is a good bet. If it stands alone, be careful.'],
+  'ICON %': ['The German weather service’s global model, on a grid of about 7 miles, reaching seven and a half days.', 'An independent second opinion. It is most useful as a tie-breaker when the American and European rows disagree.'],
+  'NBM blend %': ['NOAA’s National Blend of Models. It is not one model but a weighted mix of many, corrected against past errors, on a 1.5-mile grid. National Weather Service forecasts start from it.', 'A steady middle-of-the-road number. It smooths out the extremes of the single models, so it can miss a short clear gap.'],
+  'Low cloud %': ['Cloud from the ground up to about 10,000 feet, fog included. From GFS / HRRR.', 'The worst kind. Low cloud is thick and blocks everything, and any real amount ends the night.'],
+  'Middle cloud %': ['Cloud between about 10,000 and 26,000 feet. From GFS / HRRR.', 'Usually thick enough to block stars. Treat it like low cloud.'],
+  'High cloud %': ['Thin, icy cloud above about 26,000 feet (cirrus). From GFS / HRRR.', 'Stars still show through it, so the night can look clear. It dims faint nebulas and galaxies, puts halos on bright stars and can spoil guiding. Bright clusters and planets tolerate some of it.'],
+  'Rain chance %': ['The chance of measurable rain or snow in that hour.', 'Anything above your Go number means gear at risk. Watch the hours after your session too, if the scope stays out.'],
+  'Temperature °F': ['Air temperature about 6 feet off the ground.', 'Cold drains batteries and stiffens cables and grease. A falling temperature also shifts focus, so refocus as the night cools.'],
+  'Dew point °F': ['The temperature the air must cool to before water condenses out of it.', 'On its own it means little. Compare it with the temperature: the row below does that for you.'],
+  'Gap to dew point °F': ['Temperature minus dew point.', 'The dew warning. At 4°F or less (amber) the corrector plate on your telescope will fog, so run a dew heater or shield. Below freezing the same gap means frost.'],
+  'Humidity %': ['How close the air is to holding all the water it can. 100% is fog.', 'High humidity means dew on the optics and hazier, brighter sky. It is the same story as the gap to dew point, told another way.'],
+  'Wind mph': ['Steady wind speed about 30 feet off the ground.', 'At your long focal length, wind shakes the scope and smears stars. Under 10 mph is comfortable, and a windbreak buys you a little more.'],
+  'Gusts mph': ['The strongest short burst of wind expected in that hour.', 'Gusts ruin single frames even when the steady wind is fine. If gusts are high, shoot shorter exposures and expect to throw some away.'],
+  'Visibility miles': ['How far you could see along the ground. Shown up to 99 miles.', 'A low number means fog or thick haze near the ground. It says nothing about cloud overhead.'],
+  'Jet stream mph': ['Wind speed about 34,000 feet up, where the jet stream flows.', 'A fast jet overhead churns the air and makes stars boil. It is the main thing behind the Seeing row. Under 50 mph is good, and over 120 is bad.'],
+  'Seeing (estimate)': ['How steady the air is, which sets how sharp stars and fine detail come out. This is estimated from the jet stream speed, not measured.', 'It matters most for planets, the Moon and small targets such as planetary nebulas. Big faint nebulas care much less. Compare it with the Seeing row on the 7Timer chart below.'],
+  'Transparency (estimate)': ['How clear the air is, which sets how well faint things show. This is estimated from forecast haze, smoke and dust and from the water vapor overhead.', 'It matters most for faint galaxies and nebulas. Bright clusters and planets do fine on a poor night. Compare it with the Transparency row on the 7Timer chart below.'],
+  'Moon lit %': ['How much of the Moon’s face is lit. 0% is new Moon and 100% is full.', 'A bright Moon washes out faint targets. It only counts against a Go while the Moon is above the height in your “Ignore the Moon” box.'],
+  'Moon height °': ['How high the Moon is above the horizon. “down” means it has set or not yet risen.', 'Hours with the Moon down are the darkest. A low Moon does far less harm than a high one.']
+};
+var SHORT = {'Gap to dew point': 'Dew\u00a0gap', 'Rain chance': 'Rain', 'Visibility': 'Vis', 'Temperature': 'Temp', 'Jet stream': 'Jet', 'Humidity': 'Humid'};
+var ITEMS = [['cloud','Cloud','<'],['dewGap','Gap to dew point','>'],['gust','Gusts','<'],['humid','Humidity','<'],['jet','Jet stream','<'],['moon','Moon','<'],['rain','Rain chance','<'],['temp','Temperature','>'],['vis','Visibility','>'],['wind','Wind','<']];
+var RULES0 = {cloud: 10, rain: 10, wind: 10, moon: 10, gust: 15, humid: 90, jet: 100, dewGap: 3, vis: 6, temp: 15, moonBelow: 0, basis: 'avg', dark: -18, run: 2};
+var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var $ = function(id){ return document.getElementById(id); };
+var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+var R = Math.PI / 180;
+function load(k, d){ try { var v = JSON.parse(localStorage.getItem('astroweather.' + k)); return v == null ? d : v; } catch (e) { return d; } }
+function save(k, v){ try { localStorage.setItem('astroweather.' + k, JSON.stringify(v)); } catch (e) {} }
+
+/* numbers entered in an earlier version carry over; boxes that were empty then take the new starting numbers */
+function startRules(){
+  var r = load('rules3', null); if (r) return Object.assign({}, RULES0, r);
+  var old = load('rules2', {}), out = Object.assign({}, RULES0);
+  Object.keys(old).forEach(function(k){ if (k in RULES0 && old[k] != null) out[k] = old[k]; });
+  return out;
+}
+var rules = startRules();
+var sites = load('sites', []); if (!Array.isArray(sites)) sites = [];
+var siteIdx = load('site', -1);
+var loc = (siteIdx >= 0 && sites[siteIdx]) ? sites[siteIdx] : HOME;
+var W = null, nights = [], sel = 0, fetchedAt = null, stale = '';
+
+/* ---------- sky maths ---------- */
+function dayNum(ms){ return ms / 86400000 + 2440587.5 - 2451545.0; }
+function lstHours(ms){ var g = (18.697374558 + 24.06570982441908 * dayNum(ms)) % 24; return ((g + loc.lon / 15) % 24 + 24) % 24; }
+function altAz(ra, dec, ms){
+  var H = (lstHours(ms) - ra) * 15 * R, d = dec * R, p = loc.lat * R;
+  var sa = Math.sin(d) * Math.sin(p) + Math.cos(d) * Math.cos(p) * Math.cos(H);
+  return Math.asin(Math.max(-1, Math.min(1, sa))) / R;
+}
+function sunEcl(ms){
+  var n = dayNum(ms), L = (280.460 + 0.9856474 * n) % 360, g = ((357.528 + 0.9856003 * n) % 360) * R;
+  return {lam: (L + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * R, eps: (23.439 - 0.0000004 * n) * R};
+}
+function sunPos(ms){
+  var s = sunEcl(ms);
+  return {ra: ((Math.atan2(Math.cos(s.eps) * Math.sin(s.lam), Math.cos(s.lam)) / R / 15) + 24) % 24, dec: Math.asin(Math.sin(s.eps) * Math.sin(s.lam)) / R, lam: s.lam};
+}
+function moonPos(ms){
+  var T = dayNum(ms) / 36525, s = function(a, b){ return Math.sin((a + b * T) * R); };
+  var lam = (218.32 + 481267.881 * T + 6.29 * s(135.0, 477198.87) - 1.27 * s(259.3, -413335.36) + 0.66 * s(235.7, 890534.22) + 0.21 * s(269.9, 954397.74) - 0.19 * s(357.5, 35999.05) - 0.11 * s(186.5, 966404.03)) * R;
+  var bet = (5.13 * s(93.3, 483202.02) + 0.28 * s(228.2, 960400.89) - 0.28 * s(318.3, 6003.15) - 0.17 * s(217.6, -407332.21)) * R;
+  var eps = (23.439 - 0.0000004 * dayNum(ms)) * R;
+  var l = Math.cos(bet) * Math.cos(lam), m = Math.cos(eps) * Math.cos(bet) * Math.sin(lam) - Math.sin(eps) * Math.sin(bet), n = Math.sin(eps) * Math.cos(bet) * Math.sin(lam) + Math.cos(eps) * Math.sin(bet);
+  var sun = sunEcl(ms), ce = Math.cos(bet) * Math.cos(lam - sun.lam), d = ((lam - sun.lam) / R % 360 + 360) % 360;
+  return {ra: ((Math.atan2(m, l) / R / 15) + 24) % 24, dec: Math.asin(n) / R, lit: Math.round((1 - ce) / 2 * 100), waxing: d < 180};
+}
+function sunAlt(ms){ var s = sunPos(ms); return altAz(s.ra, s.dec, ms); }
+function moonAlt(ms){ var m = moonPos(ms); return altAz(m.ra, m.dec, ms); }
+function sep(ra1, dec1, ra2, dec2){
+  var c = Math.sin(dec1 * R) * Math.sin(dec2 * R) + Math.cos(dec1 * R) * Math.cos(dec2 * R) * Math.cos((ra1 - ra2) * 15 * R);
+  return Math.acos(Math.max(-1, Math.min(1, c))) / R;
+}
+function crossings(f, level, a, b){
+  var out = [], step = 180000, p = f(a) - level;
+  for (var t = a + step; t <= b; t += step){
+    var q = f(t) - level;
+    if ((p < 0) !== (q < 0)) out.push({t: t - step + step * (p / (p - q)), dir: q > p ? 1 : -1});
+    p = q;
+  }
+  return out;
+}
+function moonName(m){
+  var l = m.lit;
+  if (l <= 2) return 'New moon'; if (l >= 98) return 'Full moon';
+  if (l >= 45 && l <= 55) return m.waxing ? 'First quarter' : 'Last quarter';
+  return (m.waxing ? 'Waxing ' : 'Waning ') + (l < 50 ? 'crescent' : 'gibbous');
+}
+
+/* ---------- time in the site's zone ---------- */
+var fHM, fDay;
+function setZone(tz){
+  var o = {hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}, d = {weekday: 'short', month: 'short', day: 'numeric'};
+  try { fHM = new Intl.DateTimeFormat('en-GB', Object.assign({timeZone: tz}, o)); fDay = new Intl.DateTimeFormat('en-US', Object.assign({timeZone: tz}, d)); }
+  catch (e) { fHM = new Intl.DateTimeFormat('en-GB', o); fDay = new Intl.DateTimeFormat('en-US', d); }
+}
+setZone(undefined);
+function hm(ms){ return fHM.format(new Date(ms)); }
+function hh(ms){ return hm(ms).slice(0, 2); }
+function dayLabel(ms){ return fDay.format(new Date(ms)); }
+function coordText(l){ return Math.abs(l.lat).toFixed(2) + '°' + (l.lat >= 0 ? 'N' : 'S') + ', ' + Math.abs(l.lon).toFixed(2) + '°' + (l.lon >= 0 ? 'E' : 'W'); }
+
+/* ---------- fetch ---------- */
+function getJson(url){
+  return fetch(url, {cache: 'no-store'}).then(function(r){ if (!r.ok){ var e = new Error('HTTP ' + r.status); e.busy = r.status === 429; throw e; } return r.json(); }).then(function(j){ if (j && j.error) throw new Error(j.reason || 'error'); return j; });
+}
+function urls(){
+  var la = (+loc.lat).toFixed(2), lo = (+loc.lon).toFixed(2);
+  var b = 'latitude=' + la + '&longitude=' + lo + '&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timeformat=unixtime&timezone=auto&past_days=1';
+  return {
+    main: 'https://api.open-meteo.com/v1/forecast?' + b + '&forecast_days=8&hourly=temperature_2m,relative_humidity_2m,dew_point_2m,precipitation_probability,precipitation,cloud_cover_low,cloud_cover_mid,cloud_cover_high,visibility,wind_speed_10m,wind_gusts_10m,wind_direction_10m,wind_speed_250hPa,total_column_integrated_water_vapour',
+    models: 'https://api.open-meteo.com/v1/forecast?' + b + '&forecast_days=8&hourly=cloud_cover&models=' + MODELS.map(function(m){ return m[0]; }).join(','),
+    aq: 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + la + '&longitude=' + lo + '&hourly=aerosol_optical_depth&timeformat=unixtime&timezone=auto&forecast_days=5&past_days=1',
+    t7: 'https://www.7timer.info/bin/astro.php?lon=' + lo + '&lat=' + la + '&ac=0&lang=en&unit=british&output=internal&tzshift=0'
+  };
+}
+var busy = false;
+function showLoc(){ $('loc-line').textContent = loc.name + ' (' + coordText(loc) + ')' + (fetchedAt && W ? ' · forecast fetched ' + dayLabel(fetchedAt) + ' ' + hm(fetchedAt) : ''); }
+function refresh(){
+  if (busy) return; busy = true;
+  var u = urls(), key = (+loc.lat).toFixed(2) + ',' + (+loc.lon).toFixed(2);
+  showLoc();
+  if (!W){ $('status').hidden = false; $('status').textContent = 'Getting the forecast…'; }
+  $('t7-err').hidden = true; $('t7').hidden = false; $('t7').src = u.t7;
+  Promise.all([getJson(u.main), getJson(u.models), getJson(u.aq).catch(function(){ return null; })]).then(function(r){
+    var raw = {key: key, when: Date.now(), main: r[0], models: r[1], aq: r[2]};
+    save('cache', raw); stale = ''; use(raw);
+  }).catch(function(err){
+    var c = load('cache', null), lim = err && err.busy;
+    if (c && c.key === key){ stale = (lim ? 'The forecast service is limiting requests right now.' : 'Could not reach the forecast service.') + ' Showing the forecast saved earlier.'; use(c); }
+    else { W = null; nights = []; $('nights').innerHTML = ''; $('detail').hidden = true; $('targets').hidden = true; $('status').hidden = false; $('status').textContent = lim ? 'The forecast service is limiting requests right now. Wait a few minutes, then press Refresh.' : 'Could not reach the forecast service, and there is no saved forecast for this place. On a computer, check the internet connection and press Refresh.'; showLoc(); }
+  }).then(function(){ busy = false; });
+}
+
+/* ---------- build hours and nights ---------- */
+function use(raw){
+  var m = raw.main, h = m.hourly, mo = raw.models && raw.models.hourly, aq = raw.aq && raw.aq.hourly;
+  setZone(m.timezone);
+  var mi = {}, ai = {};
+  if (mo) mo.time.forEach(function(t, i){ mi[t] = i; });
+  if (aq) aq.time.forEach(function(t, i){ ai[t] = i; });
+  var hours = h.time.map(function(t, i){
+    var c = {}, j = mi[t], k = ai[t];
+    MODELS.forEach(function(md){ var a = mo && mo['cloud_cover_' + md[0]]; var v = (a && j != null) ? a[j] : null; if (v != null) c[md[0]] = v; });
+    return {ts: t * 1000, T: h.temperature_2m[i], RH: h.relative_humidity_2m[i], Td: h.dew_point_2m[i], pp: h.precipitation_probability[i], low: h.cloud_cover_low[i], mid: h.cloud_cover_mid[i], high: h.cloud_cover_high[i],
+      vis: h.visibility[i] == null ? null : h.visibility[i] / 5280, wind: h.wind_speed_10m[i], gust: h.wind_gusts_10m[i], jet: h.wind_speed_250hPa[i], pwv: h.total_column_integrated_water_vapour[i],
+      aod: (aq && k != null) ? aq.aerosol_optical_depth[k] : null, c: c};
+  });
+  W = {off: m.utc_offset_seconds, tz: m.timezone, elev: m.elevation, hours: hours};
+  fetchedAt = raw.when;
+  compute();
+}
+function cloudOf(x){
+  var v = Object.keys(x.c).map(function(k){ return x.c[k]; });
+  if (!v.length) return null;
+  if (rules.basis === 'avg') return v.reduce(function(a, b){ return a + b; }, 0) / v.length;
+  if (rules.basis === 'worst') return Math.max.apply(null, v);
+  return x.c[rules.basis] != null ? x.c[rules.basis] : null;
+}
+function seeing(j){ return j == null ? null : j < 50 ? ['Good', 'good'] : j < 85 ? ['Avg', ''] : j < 120 ? ['Poor', 'warn'] : ['Bad', 'bad']; }
+function transp(x){
+  if (x.pwv == null) return null;
+  var a = x.aod == null ? 0 : x.aod < 0.08 ? 0 : x.aod < 0.15 ? 1 : x.aod < 0.3 ? 2 : 3;
+  var p = x.pwv < 8 ? 0 : x.pwv < 16 ? 1 : x.pwv < 28 ? 2 : 3, c = Math.max(a, p);
+  if (x.vis != null && x.vis < 6) c = 3;
+  return [['Exc', 'good'], ['Good', 'good'], ['Fair', 'warn'], ['Poor', 'bad']][c];
+}
+function val(x, k){ return {cloud: x.cloud, rain: x.pp, wind: x.wind, gust: x.gust, moon: x.moonLit, humid: x.RH, jet: x.jet, dewGap: x.spread, vis: x.vis, temp: x.T}[k]; }
+function rate(x){
+  x.cloud = cloudOf(x);
+  x.sun = sunAlt(x.ts);
+  x.dark = x.sun < rules.dark;
+  x.spread = (x.T != null && x.Td != null) ? x.T - x.Td : null;
+  var m = moonPos(x.ts); x.moonAlt = altAz(m.ra, m.dec, x.ts); x.moonLit = m.lit;
+  x.fail = {};
+  ITEMS.forEach(function(it){
+    var k = it[0], lim = rules[k]; if (lim == null) return;
+    if (k === 'moon' && rules.moonBelow != null && x.moonAlt < rules.moonBelow) return;
+    var v = val(x, k);
+    if (v == null){ if (k === 'cloud') x.fail[k] = 1; return; }
+    v = Math.round(v);
+    if (it[2] === '<' ? !(v < lim) : !(v > lim)) x.fail[k] = 1;
+  });
+  x.r = x.dark ? (Object.keys(x.fail).length ? 'no' : 'go') : '';
+}
+function compute(){
+  if (!W) return;
+  W.hours.forEach(rate);
+  var by = {}, off = W.off * 1000;
+  W.hours.forEach(function(x){ var k = Math.floor((x.ts + off - 43200000) / 86400000); (by[k] = by[k] || []).push(x); });
+  var nowK = Math.floor((Date.now() + off - 43200000) / 86400000);
+  nights = Object.keys(by).map(Number).sort(function(a, b){ return a - b; }).filter(function(k){ return k >= nowK && by[k].length >= 22; }).slice(0, 7).map(function(k){
+    var noon = k * 86400000 + 43200000 - off, end = noon + 86400000, N = {k: k, noon: noon, all: by[k]};
+    var sc = crossings(sunAlt, -0.833, noon, end), dc = crossings(sunAlt, rules.dark, noon, end), mc = crossings(moonAlt, 0.125, noon, end);
+    N.sunset = (sc.filter(function(c){ return c.dir < 0; })[0] || {}).t; N.sunrise = (sc.filter(function(c){ return c.dir > 0; })[0] || {}).t;
+    N.darkFrom = (dc.filter(function(c){ return c.dir < 0; })[0] || {}).t; N.darkTo = (dc.filter(function(c){ return c.dir > 0; })[0] || {}).t;
+    N.moonrise = (mc.filter(function(c){ return c.dir > 0; })[0] || {}).t; N.moonset = (mc.filter(function(c){ return c.dir < 0; })[0] || {}).t;
+    N.moon = moonPos(noon + 43200000);
+    var a = (N.sunset || noon + 5 * 3600000) - 3600000, b = (N.sunrise || end - 5 * 3600000) + 3600000;
+    N.hours = by[k].filter(function(x){ return x.ts >= a && x.ts <= b; });
+    N.darkHours = N.hours.filter(function(x){ return x.dark; });
+    var best = null, cur = null;
+    N.darkHours.forEach(function(x, i){
+      var prev = N.darkHours[i - 1];
+      if (x.r === 'go' && cur && prev && x.ts - prev.ts === 3600000){ cur.n++; cur.to = x.ts; }
+      else cur = x.r === 'go' ? {from: x.ts, to: x.ts, n: 1} : null;
+      if (cur && (!best || cur.n > best.n)) best = {from: cur.from, to: cur.to, n: cur.n};
+    });
+    N.run = best;
+    N.verdict = best && best.n >= rules.run ? 'go' : 'no';
+    N.goHours = N.darkHours.filter(function(x){ return x.r === 'go'; });
+    N.miss = ITEMS.map(function(it){ return {label: it[1], n: N.darkHours.filter(function(x){ return x.fail[it[0]]; }).length}; }).filter(function(m){ return m.n > 0; });
+    N.block = N.miss.filter(function(m){ return m.n * 2 > N.darkHours.length; }).map(function(m){ return m.label; });
+    var up = N.darkHours.filter(function(x){ return x.moonAlt > 0; }).length;
+    N.moonText = !N.darkHours.length ? '' : up === 0 ? 'down all the dark hours' : up === N.darkHours.length ? 'up all the dark hours' : (N.moonset && N.darkHours[0].moonAlt > 0 ? 'sets ' + hm(N.moonset) : N.moonrise ? 'rises ' + hm(N.moonrise) : 'up part of the night');
+    return N;
+  });
+  if (sel >= nights.length) sel = 0;
+  draw();
+}
+
+/* ---------- draw ---------- */
+function mix(p){ p = Math.max(0, Math.min(100, p)); return 'color-mix(in srgb,var(--cloud) ' + Math.round(p) + '%,var(--clear))'; }
+function cloudCell(v, miss){ if (v == null) return '<td class="tw">–</td>'; return '<td' + (miss ? ' class="miss"' : '') + ' style="background:' + mix(v) + ';color:' + (v >= 55 ? 'var(--cloud-ink)' : 'var(--text)') + '">' + Math.round(v) + '</td>'; }
+var WORD = {go: 'GO', no: 'NO GO'};
+function why(N){ return N.block.length ? 'Missed: ' + N.block.join(', ') : N.goHours.length ? 'No ' + rules.run + ' Go hours in a row' : 'No Go hours'; }
+function draw(){
+  var st = $('status');
+  if (!nights.length){ st.hidden = false; st.textContent = 'The forecast came back with no usable nights. Press Refresh.'; return; }
+  st.hidden = !stale; st.textContent = stale;
+  showLoc();
+  var box = $('nights'), cards = nights.map(function(N, i){
+    var w = N.verdict === 'go' ? hm(N.run.from) + ' to ' + hm(N.run.to) + ', ' + N.run.n + ' Go hours' : why(N);
+    var dk = N.darkHours, lo = dk.length ? Math.round(Math.min.apply(null, dk.map(function(x){ return x.T; }))) : null, wi = dk.length ? Math.round(Math.max.apply(null, dk.map(function(x){ return x.wind || 0; }))) : null;
+    return '<span class="d">' + esc(dayLabel(N.noon)) + (i === 0 ? ' · tonight' : '') + '</span><span class="pill ' + N.verdict + '">' + WORD[N.verdict] + '</span><span class="w">' + esc(w) + '</span>' +
+      '<span class="strip">' + dk.map(function(x){ return '<i style="background:' + mix(x.cloud == null ? 100 : x.cloud) + '"></i>'; }).join('') + '</span>' +
+      '<span class="s">Moon ' + N.moon.lit + '%, ' + esc(N.moonText) + (lo != null ? '<br>Low ' + lo + '°F · wind to ' + wi + ' mph' : '') + '</span>';
+  });
+  /* keep the same buttons so a click made while a Go box is still being edited is not lost */
+  if (box.children.length !== cards.length) box.innerHTML = cards.map(function(c, i){ return '<button type="button" class="night" data-i="' + i + '"></button>'; }).join('');
+  cards.forEach(function(c, i){ box.children[i].innerHTML = c; box.children[i].setAttribute('aria-pressed', i === sel ? 'true' : 'false'); });
+  drawDetail(); drawTargets();
+}
+function drawDetail(){
+  var N = nights[sel]; if (!N) return;
+  $('detail').hidden = false;
+  $('d-title').textContent = dayLabel(N.noon) + ' night: ' + WORD[N.verdict];
+  $('d-sub').textContent = N.verdict === 'go' ? N.run.n + ' Go hours in a row, ' + hm(N.run.from) + ' to ' + hm(N.run.to) : why(N);
+  var dk = N.darkHours, sp = dk.map(function(x){ var v = Object.keys(x.c).map(function(k){ return x.c[k]; }); return v.length ? Math.max.apply(null, v) - Math.min.apply(null, v) : 0; });
+  var maxSp = sp.length ? Math.max.apply(null, sp) : 0;
+  var jets = dk.map(function(x){ return x.jet; }).filter(function(v){ return v != null; }), gaps = dk.map(function(x){ return x.spread; }).filter(function(v){ return v != null; });
+  var f = [
+    ['Sunset', N.sunset ? hm(N.sunset) : '–'], ['Fully dark', (N.darkFrom ? hm(N.darkFrom) : '–') + ' to ' + (N.darkTo ? hm(N.darkTo) : '–')], ['Sunrise', N.sunrise ? hm(N.sunrise) : '–'],
+    ['Moon', moonName(N.moon) + ', ' + N.moon.lit + '% lit' + (/all the dark/.test(N.moonText) ? ', ' + N.moonText : '') + (N.moonrise ? ' · rises ' + hm(N.moonrise) : '') + (N.moonset ? ' · sets ' + hm(N.moonset) : '')],
+    ['Hours missed, of ' + dk.length + ' dark', N.miss.length ? N.miss.slice().sort(function(a, b){ return b.n - a.n; }).map(function(m){ return (SHORT[m.label] || m.label) + '\u00a0' + m.n; }).join(' · ') : 'None'],
+    ['Do the models agree?', maxSp >= 60 ? 'No. They differ by up to ' + Math.round(maxSp) + ' points of cloud' : maxSp >= 30 ? 'Partly. Up to ' + Math.round(maxSp) + ' points apart' : 'Yes. Within ' + Math.round(maxSp) + ' points'],
+    ['Jet stream', jets.length ? Math.round(Math.min.apply(null, jets)) + ' to ' + Math.round(Math.max.apply(null, jets)) + ' mph' : '–'],
+    ['Closest to dew point', gaps.length ? Math.round(Math.min.apply(null, gaps)) + '°F' + (Math.min.apply(null, gaps) <= 4 ? (Math.min.apply(null, dk.map(function(x){ return x.T; })) <= 32 ? ', frost likely' : ', dew likely') : '') : '–']
+  ];
+  $('d-facts').innerHTML = f.map(function(x){ return '<div' + (/^Hours missed/.test(x[0]) && N.miss.length > 3 ? ' class="wide"' : '') + '><dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('');
+  var lab = function(label){ return KEY[label] ? '<button type="button" class="key" data-k="' + esc(label) + '">' + label + '</button>' : label; };
+  var H = N.hours, row = function(label, fn, cls){ return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><th class="r" scope="row">' + lab(label) + '</th>' + H.map(fn).join('') + '</tr>'; };
+  var num = function(v){ return v == null ? '–' : String(Math.round(v)); };
+  var item = function(k, get, extra){ return function(x){ var c = (x.dark && x.fail[k]) ? 'bad' : (extra ? extra(x) : '') || (x.dark ? '' : 'tw'); return '<td' + (c ? ' class="' + c + '"' : '') + '>' + num(get(x)) + '</td>'; }; };
+  var plain = function(get){ return function(x){ return '<td' + (x.dark ? '' : ' class="tw"') + '>' + num(get(x)) + '</td>'; }; };
+  var names = {}; ITEMS.forEach(function(it){ names[it[0]] = it[1]; });
+  var html = '<tr class="hd"><th class="r" scope="col">' + lab('Hour') + '</th>' + H.map(function(x){ return '<th scope="col"' + (x.dark ? '' : ' class="tw"') + '>' + hh(x.ts) + '</th>'; }).join('') + '</tr>';
+  html += row('Rating', function(x){ return x.r ? '<td class="' + x.r + '" title="' + (x.r === 'go' ? 'Every Go number met' : 'Missed: ' + esc(Object.keys(x.fail).map(function(k){ return names[k]; }).join(', '))) + '">' + (x.r === 'go' ? 'GO' : 'NO') + '</td>' : '<td class="tw">·</td>'; });
+  html += row('Cloud', function(){ return '<td></td>'; }, 'sec');
+  html += row('Cloud used for rating %', function(x){ return cloudCell(x.cloud, x.dark && x.fail.cloud); });
+  MODELS.forEach(function(m){ html += row(m[1] + ' %', function(x){ return cloudCell(x.c[m[0]]); }); });
+  html += row('Low cloud %', function(x){ return cloudCell(x.low); }) + row('Middle cloud %', function(x){ return cloudCell(x.mid); }) + row('High cloud %', function(x){ return cloudCell(x.high); });
+  html += row('Rain chance %', item('rain', function(x){ return x.pp; }));
+  html += row('Dew and wind', function(){ return '<td></td>'; }, 'sec');
+  html += row('Temperature °F', item('temp', function(x){ return x.T; })) + row('Dew point °F', plain(function(x){ return x.Td; }));
+  html += row('Gap to dew point °F', item('dewGap', function(x){ return x.spread; }, function(x){ return x.spread != null && x.spread <= 4 ? 'warn' : ''; }));
+  html += row('Humidity %', item('humid', function(x){ return x.RH; })) + row('Wind mph', item('wind', function(x){ return x.wind; })) + row('Gusts mph', item('gust', function(x){ return x.gust; }));
+  html += row('Sky quality', function(){ return '<td></td>'; }, 'sec');
+  html += row('Visibility miles', item('vis', function(x){ return x.vis == null ? null : Math.min(x.vis, 99); }));
+  html += row('Jet stream mph', item('jet', function(x){ return x.jet; }));
+  html += row('Seeing (estimate)', function(x){ var s = seeing(x.jet); return s ? '<td class="' + s[1] + '">' + s[0] + '</td>' : '<td class="tw">–</td>'; });
+  html += row('Transparency (estimate)', function(x){ var s = transp(x); return s ? '<td class="' + s[1] + '">' + s[0] + '</td>' : '<td class="tw">–</td>'; });
+  html += row('Moon', function(){ return '<td></td>'; }, 'sec');
+  html += row('Moon lit %', item('moon', function(x){ return x.moonLit; }));
+  html += row('Moon height °', function(x){ return '<td' + (x.moonAlt > 0 ? '' : ' class="tw"') + '>' + (x.moonAlt > 0 ? Math.round(x.moonAlt) : 'down') + '</td>'; });
+  hideTip(); $('grid').innerHTML = html;
+}
+function wellLimit(pk){ return pk >= 45 ? 30 : Math.max(10, pk * 2 / 3); }
+function norm(s){ return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+function matchT(t, q){
+  if (!t._k) t._k = [t.id, t.title, t.name, t.alt, t.type].map(norm);
+  for (var i = 0; i < t._k.length; i++) if (t._k[i] && t._k[i].indexOf(q) >= 0) return true;
+  return false;
+}
+function frameUrl(t){
+  return 'https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FDSS2%2Fcolor&ra=' + (t.ra * 15).toFixed(4) + '&dec=' + t.dec.toFixed(4) + '&fov=1.05&width=480&height=320&projection=TAN&format=jpg';
+}
+function surveyUrl(t){
+  var f = t.dims ? Math.min(3, Math.max(0.2, t.dims[0] * 2.5 / 60)) : 0.5;
+  return 'https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FDSS2%2Fcolor&ra=' + (t.ra * 15).toFixed(4) + '&dec=' + t.dec.toFixed(4) + '&fov=' + f.toFixed(3) + '&width=480&height=360&projection=TAN&format=jpg';
+}
+function fig(src, alt, cap, cls){ return '<figure><img' + (cls ? ' class="' + cls + '"' : '') + ' src="' + src + '" alt="' + esc(alt) + '"><figcaption>' + cap + '</figcaption></figure>'; }
+function targetDetail(t){
+  var nm = t.title + (t.name ? ' ' + t.name : ''), h = '<div class="tdbox">';
+  if (t.p && PICS[t.p]) h += fig(PICS[t.p], nm, 'From your workbook', 'small');
+  else if (t.wide) h += '<p class="muted" style="margin:0">This one is too wide for a single picture here.</p>';
+  else h += fig(surveyUrl(t), nm + ', sky survey picture', 'Sky survey picture (DSS2), north up, needs internet', 'svy');
+  if (t.m && PICS[t.m]) h += fig(PICS[t.m], nm + ', your picture', 'Your picture');
+  if (!t.wide) h += fig(frameUrl(t), nm + ' in your camera frame', 'In your camera frame, 63′ × 42′ (sky survey, north up, needs internet)', 'svy');
+  var facts = [esc(t.type)];
+  if (t.mag != null) facts.push('magnitude ' + t.mag);
+  var d0 = t.dims ? +(+t.dims[0]).toFixed(1) : 0, d1 = t.dims ? +(+t.dims[1]).toFixed(1) : 0;
+  if (t.dims) facts.push('about ' + (d0 === d1 ? d0 + '′' : d0 + '′ × ' + d1 + '′') + ' across, ' + (t.dims[0] <= 63 && t.dims[1] <= 42 ? 'fits' : 'bigger than') + ' your 63′ × 42′ frame');
+  h += '<div class="tdtxt">' + (t.desc ? '<p>' + esc(t.desc) + '</p>' : '') + '<p class="muted">' + facts.join(' · ') + '</p></div></div>';
+  return h;
+}
+function drawTargets(){
+  var N = nights[sel]; if (!N) return;
+  $('targets').hidden = false;
+  var go = N.goHours.length > 0, hrs = go ? N.goHours : N.darkHours, show = $('tg-show').value, mon = MON[+new Intl.DateTimeFormat('en-US', {month: 'numeric', timeZone: W.tz}).format(new Date(N.noon)) - 1];
+  $('tg-head').textContent = go ? 'Your targets in the Go hours' : 'Your targets in the dark hours';
+  if (!hrs.length){ $('tg-note').textContent = 'No fully dark hours this night.'; $('tg').innerHTML = ''; return; }
+  $('tg-note').textContent = (go ? 'Counting the ' + hrs.length + ' Go hours' : 'No hour meets every Go number, so this counts all ' + hrs.length + ' dark hours') + ' on ' + dayLabel(N.noon) + ' night. A target counts while it is above 30° (or two thirds of its peak height if it never gets that high).';
+  var rows = [], q = norm($('tg-find').value), nq = q.replace(/^(m|ngc|ic)0+/, '$1');
+  $('tg-show').disabled = !!q;
+  TARGETS.forEach(function(t){
+    if (q){ if (!matchT(t, nq)) return; }
+    else if (show === 'todo' && t.done) return;
+    if (!q && show === 'month' && (t.months || []).indexOf(mon) < 0) return;
+    var pk = 90 - Math.abs(loc.lat - t.dec); if (!q && pk < 10) return;
+    var lim = wellLimit(pk), n = 0, best = -99, at = null;
+    hrs.forEach(function(x){ var a = altAz(t.ra, t.dec, x.ts); if (a >= lim) n++; if (a > best){ best = a; at = x; } });
+    if (!n && !q) return;
+    var m = moonPos(at.ts);
+    rows.push({t: t, n: n, best: best, at: at, exact: q && (norm(t.title) === nq || norm(t.id) === nq) ? 1 : 0, moon: at.moonAlt > 0 ? Math.round(sep(t.ra, t.dec, m.ra, m.dec)) + '° away, ' + m.lit + '% lit' : 'down'});
+  });
+  rows.sort(function(a, b){ return b.exact - a.exact || b.n - a.n || b.best - a.best; });
+  var total = rows.length; rows = rows.slice(0, q ? 30 : 20);
+  if (q) $('tg-note').textContent = (total ? total + (total === 1 ? ' target matches' : ' targets match') + ' “' + $('tg-find').value.trim() + '”' + (total > rows.length ? ', showing the first ' + rows.length : '') : 'None of your targets match “' + $('tg-find').value.trim() + '”') + '. Hours are for ' + dayLabel(N.noon) + ' night, counting the ' + hrs.length + (go ? ' Go hours.' : ' dark hours.');
+  $('tg').innerHTML = rows.length ? '<tr><th>Target</th><th>' + (go ? 'Go hours' : 'Dark hours') + '</th><th>Highest</th><th>Moon then</th></tr>' + rows.map(function(r){
+    var t = r.t;
+    var on = openT === t.id;
+    return '<tr class="pick" data-t="' + esc(t.id) + '"><td><button type="button" class="tbtn" aria-expanded="' + on + '"><b>' + esc(t.title) + '</b>' + (t.name ? ' ' + esc(t.name) : '') + '</button><span class="chip">' + esc(t.type) + '</span>' + (t.flag ? '<span class="chip hot">' + esc(t.flag) + '</span>' : '') + ((t.months || []).indexOf(mon) >= 0 ? '<span class="chip hot">On your ' + mon + ' list</span>' : '') + (t.done ? '<span class="chip">Done</span>' : '') + '</td>' +
+      '<td class="n">' + r.n + ' of ' + hrs.length + '</td><td class="n">' + (r.best > 0 ? Math.round(r.best) + '° at ' + hm(r.at.ts) : 'not up') + '</td><td class="n">' + r.moon + '</td></tr>' + (on ? '<tr class="tdet"><td colspan="4">' + targetDetail(t) + '</td></tr>' : '');
+  }).join('') : '<tr><td class="muted">' + (q ? 'No match. Try a number such as M13 or NGC 7000, or part of a name.' : 'No targets match in those hours.') + '</td></tr>';
+}
+
+/* ---------- controls ---------- */
+$('nights').addEventListener('click', function(e){ var b = e.target.closest('[data-i]'); if (!b) return; sel = +b.getAttribute('data-i'); draw(); });
+/* The key pop-up: shown on hover, on keyboard focus, and on tap. */
+var tipFor = null, tipPinned = false;
+function hideTip(){ var tp = $('tip'); if (tipFor){ tipFor.removeAttribute('aria-describedby'); tipFor.classList.remove('on'); } tp.hidden = true; $('tipline').hidden = true; tipFor = null; tipPinned = false; }
+function showTip(b, pin){
+  var k = KEY[b.getAttribute('data-k')]; if (!k) return;
+  var tp = $('tip'), ln = $('tipline'); if (tipFor && tipFor !== b){ tipFor.removeAttribute('aria-describedby'); tipFor.classList.remove('on'); }
+  tp.innerHTML = '<b>' + esc(b.textContent) + '</b><p>' + esc(k[0]) + '</p><p class="use"><span>How to use it:</span> ' + esc(k[1]) + '</p>';
+  tp.hidden = false; tipFor = b; tipPinned = !!pin; b.setAttribute('aria-describedby', 'tip');
+  b.classList.add('on');
+  var r = b.getBoundingClientRect(), w = tp.offsetWidth, h = tp.offsetHeight, vw = document.documentElement.clientWidth, vh = window.innerHeight;
+  var mid = (r.top + r.bottom) / 2, x = r.right + 34, y, L = ln.style;
+  ln.hidden = false;
+  if (x + w <= vw - 12){
+    /* beside the row name: a short line runs from the name straight into the box */
+    y = Math.max(12, Math.min(mid - 26, vh - h - 12)); if (y > mid - 14) y = mid - 14; if (y + h < mid + 14) y = mid + 14 - h;
+    ln.className = 'h'; L.left = Math.round(r.right + 6) + 'px'; L.top = Math.round(mid - 1) + 'px'; L.width = Math.round(x - r.right - 6) + 'px'; L.height = '2px';
+  } else {
+    /* narrow screen: the box goes just under the name (or just over it), joined by a short upright line */
+    x = Math.max(12, Math.min(r.left, vw - w - 12)); var lx = Math.round(r.left + Math.min(r.width / 2, 36));
+    if (r.bottom + 24 + h <= vh - 12 || r.top - 24 - h < 12){ y = r.bottom + 24; ln.className = 'v'; L.top = Math.round(r.bottom + 4) + 'px'; L.height = '20px'; }
+    else { y = r.top - 24 - h; ln.className = 'vu'; L.top = Math.round(r.top - 24) + 'px'; L.height = '20px'; }
+    L.left = (lx - 1) + 'px'; L.width = '2px';
+  }
+  tp.style.left = Math.round(x) + 'px'; tp.style.top = Math.round(y) + 'px';
+}
+$('grid').addEventListener('mouseover', function(e){ var b = e.target.closest ? e.target.closest('.key') : null; if (b && !tipPinned) showTip(b); });
+$('grid').addEventListener('mouseout', function(e){ var b = e.target.closest ? e.target.closest('.key') : null; if (b && !tipPinned && tipFor === b) hideTip(); });
+$('grid').addEventListener('focusin', function(e){ var b = e.target.closest ? e.target.closest('.key') : null; if (b && !tipPinned) showTip(b); });
+$('grid').addEventListener('focusout', function(e){ if (!tipPinned) hideTip(); });
+$('grid').addEventListener('click', function(e){ var b = e.target.closest ? e.target.closest('.key') : null; if (!b) return; if (tipPinned && tipFor === b) hideTip(); else showTip(b, true); });
+document.addEventListener('click', function(e){ if (tipPinned && !(e.target.closest && (e.target.closest('.key') || e.target.closest('#tip')))) hideTip(); });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && tipFor) hideTip(); });
+window.addEventListener('scroll', function(){ if (!tipFor) return; var r = tipFor.getBoundingClientRect(); if (r.bottom < 0 || r.top > window.innerHeight) hideTip(); else showTip(tipFor, tipPinned); }, true);
+window.addEventListener('resize', function(){ if (tipFor) hideTip(); });
+$('tg-show').addEventListener('change', drawTargets);
+var findT = null;
+$('tg-find').addEventListener('input', function(){ clearTimeout(findT); findT = setTimeout(drawTargets, 200); });
+function rowOf(el){ return el && el.closest ? el.closest('tr[data-t]') : null; }
+function toggleT(id){
+  openT = openT === id ? null : id; drawTargets();
+  var rows = $('tg').querySelectorAll('tr[data-t]');
+  for (var i = 0; i < rows.length; i++) if (rows[i].getAttribute('data-t') === id){ var b = rows[i].querySelector('.tbtn'); if (b) b.focus({preventScroll: true}); }
+}
+/* A press that starts on a row which is redrawn before the button comes up (a Go box was just edited) gets no click event, so it is finished here. */
+var downRow = null, downAt = [0, 0], lateT = null, lateAt = 0;
+$('tg').addEventListener('pointerdown', function(e){ downRow = e.button ? null : rowOf(e.target); downAt = [e.clientX, e.clientY]; });
+$('tg').addEventListener('click', function(e){
+  var r = rowOf(e.target); downRow = null; if (!r) return;
+  var id = r.getAttribute('data-t'); if (id === lateT && Date.now() - lateAt < 600) return;
+  toggleT(id);
+});
+document.addEventListener('pointerup', function(e){
+  var r = downRow; downRow = null; if (!r || r.isConnected) return;
+  if (Math.abs(e.clientX - downAt[0]) > 8 || Math.abs(e.clientY - downAt[1]) > 8) return;
+  var now = rowOf(document.elementFromPoint(e.clientX, e.clientY)), id = r.getAttribute('data-t');
+  if (now && now.getAttribute('data-t') === id){ lateT = id; lateAt = Date.now(); toggleT(id); }
+});
+document.addEventListener('pointercancel', function(){ downRow = null; });
+$('tg').addEventListener('error', function(e){
+  var im = e.target; if (!im || im.tagName !== 'IMG' || !im.classList.contains('svy')) return;
+  im.closest('figure').innerHTML = '<p class="muted" style="margin:0">' + (im.alt.indexOf('camera frame') >= 0 ? 'The camera frame picture' : 'The sky survey picture') + ' did not load. It needs an internet connection.</p>';
+}, true);
+$('btn-refresh').addEventListener('click', refresh);
+$('t7').addEventListener('error', function(){ $('t7').hidden = true; $('t7-err').hidden = false; });
+function setRed(on){ if (on) document.documentElement.setAttribute('data-night', 'red'); else document.documentElement.removeAttribute('data-night'); $('btn-red').setAttribute('aria-pressed', on ? 'true' : 'false'); save('red', on ? 1 : 0); }
+$('btn-red').addEventListener('click', function(){ setRed(document.documentElement.getAttribute('data-night') !== 'red'); });
+if (load('red', 0) === 1) setRed(true);
+/* Forecast and Targets tabs: both follow the night picked in the cards above. */
+function setTab(name, focus){
+  if (name !== 'targets') name = 'forecast';
+  $('wrap').setAttribute('data-tab', name); hideTip();
+  ['forecast', 'targets'].forEach(function(k){ var b = $('tab-' + k), on = k === name; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); });
+  save('tab', name);
+}
+$('tabs').addEventListener('click', function(e){ var b = e.target.closest('[data-tab]'); if (b) setTab(b.getAttribute('data-tab')); });
+$('tabs').addEventListener('keydown', function(e){ if (e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ e.preventDefault(); setTab($('wrap').getAttribute('data-tab') === 'forecast' ? 'targets' : 'forecast', true); } });
+setTab(load('tab', 'forecast'));
+
+/* Go numbers: every box applies as soon as it is changed; an empty box means that item is not counted */
+var NUMS = ITEMS.map(function(it){ return it[0]; });
+function fillRules(){
+  NUMS.forEach(function(k){ $('r-' + k).value = rules[k] == null ? '' : rules[k]; });
+  $('r-moonBelow').value = rules.moonBelow == null ? '' : rules.moonBelow; $('r-basis').value = rules.basis; $('r-dark').value = String(rules.dark); $('r-run').value = rules.run;
+}
+function readRules(fill){
+  var before = JSON.stringify(rules);
+  NUMS.forEach(function(k){ var s = $('r-' + k).value.trim(), v = parseFloat(s); rules[k] = (s === '' || !isFinite(v)) ? null : v; });
+  var mb = $('r-moonBelow').value.trim(), mv = parseFloat(mb); rules.moonBelow = (mb === '' || !isFinite(mv)) ? null : mv;
+  rules.basis = $('r-basis').value; rules.dark = parseFloat($('r-dark').value);
+  var n = parseInt($('r-run').value, 10); rules.run = n >= 1 ? n : 1;
+  if (fill !== false) fillRules();
+  if (JSON.stringify(rules) === before) return;
+  save('rules3', rules); $('rules-note').textContent = 'Saved.'; compute();
+}
+/* Numbers apply a moment after typing stops, so leaving a box does not redraw the page under the next click. */
+var typeT = null;
+$('gonums').addEventListener('input', function(e){ if (e.target.tagName !== 'INPUT') return; clearTimeout(typeT); typeT = setTimeout(function(){ readRules(false); }, 400); });
+$('gonums').addEventListener('change', function(){ clearTimeout(typeT); readRules(); });
+$('btn-rules-reset').addEventListener('click', function(){ rules = Object.assign({}, RULES0); save('rules3', rules); fillRules(); $('rules-note').textContent = 'Back to your starting numbers.'; compute(); });
+fillRules();
+
+/* location */
+function fillSites(){
+  $('loc-pick').innerHTML = '<option value="-1">' + esc(HOME.name) + '</option>' + sites.map(function(s, i){ return '<option value="' + i + '">' + esc(s.name) + '</option>'; }).join('');
+  $('loc-pick').value = String(siteIdx >= 0 && sites[siteIdx] ? siteIdx : -1);
+  $('btn-site-del').hidden = !(siteIdx >= 0 && sites[siteIdx]);
+}
+function useSite(i){ siteIdx = i; loc = (i >= 0 && sites[i]) ? sites[i] : HOME; save('site', siteIdx); fillSites(); W = null; fetchedAt = null; sel = 0; nights = []; $('nights').innerHTML = ''; $('detail').hidden = true; $('targets').hidden = true; refresh(); }
+function addSite(name, lat, lon){
+  lat = +(+lat).toFixed(2); lon = +(+lon).toFixed(2);
+  var i = -1; sites.forEach(function(s, n){ if (s.lat === lat && s.lon === lon) i = n; });
+  if (i < 0){ sites.push({name: name, lat: lat, lon: lon}); save('sites', sites); i = sites.length - 1; }
+  $('place-found').innerHTML = ''; $('place').value = ''; $('place-note').textContent = 'Location set to ' + sites[i].name + '.';
+  useSite(i);
+}
+function setPlace(){
+  var q = $('place').value.trim(); if (!q) return;
+  var m = /^(-?\d+(?:\.\d+)?)\s*°?\s*([NSns])?\s*[,;\s]\s*(-?\d+(?:\.\d+)?)\s*°?\s*([EWew])?$/.exec(q);
+  $('place-found').innerHTML = '';
+  if (m){
+    var la = parseFloat(m[1]), lo = parseFloat(m[3]);
+    if (m[2] && /s/i.test(m[2])) la = -Math.abs(la);
+    if (m[4]) lo = /w/i.test(m[4]) ? -Math.abs(lo) : Math.abs(lo);
+    if (!(la >= -90 && la <= 90 && lo >= -180 && lo <= 180)){ $('place-note').textContent = 'Latitude runs from -90 to 90 and longitude from -180 to 180.'; return; }
+    var l = {lat: la, lon: lo}; addSite(coordText(l), la, lo); return;
+  }
+  $('place-note').textContent = 'Looking…';
+  getJson('https://geocoding-api.open-meteo.com/v1/search?count=6&language=en&format=json&name=' + encodeURIComponent(q)).then(function(j){
+    var r = (j && j.results) || [];
+    if (!r.length){ $('place-note').textContent = 'Nothing found by that name. Try just the town name, or enter coordinates.'; return; }
+    var label = function(p){ return [p.name, p.admin1, p.country_code === 'US' ? '' : p.country].filter(Boolean).join(', '); };
+    if (r.length === 1){ addSite(label(r[0]), r[0].latitude, r[0].longitude); return; }
+    $('place-note').textContent = 'Pick the right one:';
+    r.forEach(function(p){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn';
+      b.textContent = label(p) + ' (' + (+p.latitude).toFixed(2) + ', ' + (+p.longitude).toFixed(2) + ')';
+      b.addEventListener('click', function(){ addSite(label(p), p.latitude, p.longitude); });
+      $('place-found').appendChild(b);
+    });
+  }).catch(function(){ $('place-note').textContent = 'The place lookup could not be reached. Enter coordinates instead, like 37.33, -79.52.'; });
+}
+$('btn-place').addEventListener('click', setPlace);
+$('place').addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); setPlace(); } });
+$('loc-pick').addEventListener('change', function(){ $('place-note').textContent = ''; useSite(+$('loc-pick').value); });
+$('btn-site-del').addEventListener('click', function(){ if (!(siteIdx >= 0 && sites[siteIdx])) return; sites.splice(siteIdx, 1); save('sites', sites); $('place-note').textContent = 'Removed.'; useSite(-1); });
+
+fillSites();
+refresh();
+setInterval(refresh, 1800000);
+})();
+</script>
+</body>
+</html>
