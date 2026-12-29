@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- Astro weather v2.2 web : built 29 Dec 2026 : needs internet for the forecast -->
+<!-- Astro weather v2.3 web : built 29 Dec 2026 : needs internet for the forecast -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="v2.2 web">
+<meta name="version" content="v2.3 web">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -70,7 +70,7 @@ a{color:var(--accent)}
 .gridwrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
 table.hours{border-collapse:separate;border-spacing:0;font:500 12.5px/1 var(--mono);font-variant-numeric:tabular-nums;width:100%}
 table.hours th,table.hours td{padding:6px 4px;text-align:center;min-width:40px;border-bottom:1px solid var(--bg);border-right:1px solid var(--bg);white-space:nowrap}
-table.hours th.r{position:sticky;left:0;z-index:1;background:var(--panel);text-align:left;font:400 13px var(--body);color:var(--muted);padding:6px 10px;min-width:150px;border-right:1px solid var(--line)}
+table.hours th.r{position:sticky;left:0;z-index:1;background:var(--panel);text-align:left;font:400 13px var(--body);color:var(--muted);padding:6px 10px;width:1px;min-width:0;border-right:1px solid var(--line)}
 table.hours tr.hd th{background:var(--panel-2);color:var(--text);font-weight:600}
 table.hours tr.hd th.tw{color:var(--muted);font-weight:400}
 table.hours td{background:var(--panel-2)}
@@ -200,7 +200,7 @@ table.hours tr.xr th.r,table.hours tr.xr th.r .key,table.hours tr.hd th.xc{color
 <header class="top">
   <div>
     <h1>Astro weather</h1>
-    <p><span id="loc-line"></span> · v2.2 web · times are 24-hour, local to the place</p>
+    <p><span id="loc-line"></span> · v2.3 web · times are 24-hour, local to the place</p>
   </div>
   <div class="top-actions">
     <span class="sizer" role="group" aria-label="Size of everything on the page"><button type="button" class="btn" id="size-down" aria-label="Make everything smaller">A−</button><span id="size-val" aria-live="polite">80%</span><button type="button" class="btn" id="size-up" aria-label="Make everything bigger">A+</button></span>
