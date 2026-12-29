@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- Astro weather v2.3 web : built 29 Dec 2026 : needs internet for the forecast -->
+<!-- Astro weather v2.4 web : built 29 Dec 2026 : needs internet for the forecast -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="v2.3 web">
+<meta name="version" content="v2.4 web">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -200,7 +200,7 @@ table.hours tr.xr th.r,table.hours tr.xr th.r .key,table.hours tr.hd th.xc{color
 <header class="top">
   <div>
     <h1>Astro weather</h1>
-    <p><span id="loc-line"></span> · v2.3 web · times are 24-hour, local to the place</p>
+    <p><span id="loc-line"></span> · v2.4 web · times are 24-hour, local to the place</p>
   </div>
   <div class="top-actions">
     <span class="sizer" role="group" aria-label="Size of everything on the page"><button type="button" class="btn" id="size-down" aria-label="Make everything smaller">A−</button><span id="size-val" aria-live="polite">80%</span><button type="button" class="btn" id="size-up" aria-label="Make everything bigger">A+</button></span>
@@ -258,7 +258,7 @@ table.hours tr.xr th.r,table.hours tr.xr th.r .key,table.hours tr.hd th.xc{color
     <span><i style="background:var(--clear);outline:1px solid var(--line)"></i>Clear sky</span><span><i style="background:var(--cloud)"></i>Cloud</span>
     <span>Point at a number for a crosshair along its row and hour. Click or tap the number to keep the crosshair there; click it again to let go.</span>
     <span>Hover over a row name, or tap it, for what it means and how to use it.</span>
-    <span>Hours without a rating are not fully dark. Seeing and transparency are estimates on their own color scale, explained at the bottom.</span>
+    <span>Sun height is green while it is fully dark and red when it is not. Hours without a rating are not fully dark. Seeing and transparency are estimates on their own color scale, explained at the bottom.</span>
   </div>
 </section>
 
@@ -321,10 +321,11 @@ var KEY = {
   'Jet stream mph': ['Wind speed about 34,000 feet up, where the jet stream flows.', 'A fast jet overhead churns the air and makes stars boil. It is the main thing behind the Seeing row. Under 50 mph is good, and over 120 is bad.'],
   'Seeing (estimate)': ['How steady the air is, which sets how sharp stars and fine detail come out. This is estimated from the jet stream speed, not measured.', 'It matters most for planets, the Moon and small targets such as planetary nebulas. Big faint nebulas care much less. Compare it with the Seeing row on the 7Timer chart below.'],
   'Transparency (estimate)': ['How clear the air is, which sets how well faint things show. This is estimated from forecast haze, smoke and dust and from the water vapor overhead.', 'It matters most for faint galaxies and nebulas. Bright clusters and planets do fine on a poor night. Compare it with the Transparency row on the 7Timer chart below.'],
+  'Sun height °': ['How far the Sun is above or below the horizon at that hour. A minus number is below.', 'Green is astronomical darkness: the Sun is 18° or more below the horizon. Red is any hour outside that, after astronomical sunrise or before darkness begins in the evening. If you change “Fully dark means the Sun is”, this row follows it.'],
   'Moon lit %': ['How much of the Moon’s face is lit. 0% is new Moon and 100% is full.', 'A bright Moon washes out faint targets. It only counts against a Go while the Moon is above the height in your “Ignore the Moon” box.'],
   'Moon height °': ['How high the Moon is above the horizon. “down” means it has set or not yet risen.', 'Hours with the Moon down are the darkest. A low Moon does far less harm than a high one.']
 };
-var ROWSHORT = {'Cloud used for rating %': 'Cloud used %', 'GFS / HRRR %': 'GFS/HRRR %', 'GEM (Canada) %': 'GEM %', 'NBM blend %': 'NBM %', 'Middle cloud %': 'Mid cloud %', 'Rain chance %': 'Rain %', 'Temperature °F': 'Temp °F', 'Dew point °F': 'Dew pt °F', 'Gap to dew point °F': 'Dew gap °F', 'Visibility miles': 'Vis mi', 'Jet stream mph': 'Jet mph', 'Seeing (estimate)': 'Seeing', 'Transparency (estimate)': 'Transp.', 'Moon height °': 'Moon ht °'};
+var ROWSHORT = {'Cloud used for rating %': 'Cloud used %', 'GFS / HRRR %': 'GFS/HRRR %', 'GEM (Canada) %': 'GEM %', 'NBM blend %': 'NBM %', 'Middle cloud %': 'Mid cloud %', 'Rain chance %': 'Rain %', 'Temperature °F': 'Temp °F', 'Dew point °F': 'Dew pt °F', 'Gap to dew point °F': 'Dew gap °F', 'Visibility miles': 'Vis mi', 'Jet stream mph': 'Jet mph', 'Seeing (estimate)': 'Seeing', 'Transparency (estimate)': 'Transp.', 'Sun height °': 'Sun ht °', 'Moon height °': 'Moon ht °'};
 var SHORT = {'Gap to dew point': 'Dew\u00a0gap', 'Rain chance': 'Rain', 'Visibility': 'Vis', 'Temperature': 'Temp', 'Jet stream': 'Jet', 'Humidity': 'Humid'};
 var ITEMS = [['cloud','Cloud','<'],['dewGap','Gap to dew point','>'],['gust','Gusts','<'],['humid','Humidity','<'],['jet','Jet stream','<'],['moon','Moon','<'],['rain','Rain chance','<'],['temp','Temperature','>'],['vis','Visibility','>'],['wind','Wind','<']];
 var RULES0 = {cloud: 10, rain: 10, wind: 10, moon: 10, gust: 15, humid: 90, jet: 100, dewGap: 3, vis: 6, temp: 15, moonBelow: 0, basis: 'avg', dark: -18, run: 2};
@@ -585,6 +586,8 @@ function drawDetail(){
   html += row('Jet stream mph', item('jet', function(x){ return x.jet; }));
   html += row('Seeing (estimate)', function(x){ var s = seeing(x.jet); return s ? '<td class="' + s[1] + '">' + s[0] + '</td>' : '<td class="tw">–</td>'; });
   html += row('Transparency (estimate)', function(x){ var s = transp(x); return s ? '<td class="' + s[1] + '">' + s[0] + '</td>' : '<td class="tw">–</td>'; });
+  /* cut toward zero, so a red hour never reads as a number that would count as dark */
+  html += row('Sun height °', function(x){ return '<td class="' + (x.dark ? 'good' : 'bad') + '">' + String(Math.trunc(x.sun)).replace('-', '\u2212') + '</td>'; });
   html += row('Moon lit %', item('moon', function(x){ return x.moonLit; }));
   html += row('Moon height °', function(x){ return '<td' + (x.moonAlt > 0 ? '' : ' class="tw"') + '>' + (x.moonAlt > 0 ? Math.round(x.moonAlt) : 'down') + '</td>'; });
   hideTip(); $('grid').innerHTML = html; xDraw(xPin);
