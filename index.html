@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- Astro weather v2.4 web : built 29 Dec 2026 : needs internet for the forecast -->
+<!-- Astro weather v2.5 web : built 29 Dec 2026 : needs internet for the forecast -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="v2.4 web">
+<meta name="version" content="v2.5 web">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -13,10 +13,10 @@
 <title>Astro weather</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1020;--panel:#131a2e;--panel-2:#1b2440;--line:#2a3554;--text:#e8ebf5;--muted:#93a0c2;--accent:#f2c66d;--accent-ink:#1b1404;
---go:#2f9e6a;--go-ink:#04140c;--maybe:#c9962e;--maybe-ink:#1b1404;--no:#7a2f3a;--no-ink:#ffd9de;--clear:#0d2a66;--cloud:#dfe6f5;--cloud-ink:#101522;
+--go:#2f9e6a;--go-ink:#04140c;--maybe:#c9962e;--maybe-ink:#1b1404;--no:#7a2f3a;--no-ink:#ffd9de;--s0:#2ba568;--s5:#d2ab35;--s1:#b8323b;--si:#07130d;--si2:#fff;--missc:#fff;
 --display:Georgia,"Times New Roman",serif;--body:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;--mono:Consolas,"Cascadia Mono",Menlo,monospace}
 :root[data-night="red"]{--bg:#000;--panel:#0d0000;--panel-2:#190000;--line:#3d0903;--text:#e23a26;--muted:#9c2417;--accent:#c22a18;--accent-ink:#000;
---go:#b32414;--go-ink:#000;--maybe:#5e1309;--maybe-ink:#e23a26;--no:#200000;--no-ink:#c22a18;--clear:#000;--cloud:#a3200f;--cloud-ink:#000}
+--go:#b32414;--go-ink:#000;--maybe:#5e1309;--maybe-ink:#e23a26;--no:#200000;--no-ink:#c22a18;--s0:#1c0000;--s5:#4a0e06;--s1:#8e1d10;--si:#ff6a50;--si2:#ff6a50;--missc:#ff6a50}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--text);font:400 15px/1.5 var(--body)}
@@ -87,6 +87,7 @@ table.hours td.warn{background:var(--maybe);color:var(--maybe-ink)}table.hours t
 #tip b{display:block;font:400 17px var(--display);margin-bottom:4px}
 #tip p{margin:0 0 8px}#tip p:last-child{margin:0}
 #tip .use{color:var(--muted)}#tip .use span{color:var(--accent);font-weight:600}
+.legend i.ramp{width:70px;background:linear-gradient(90deg,var(--s0),var(--s5),var(--s1))}.legend i.missk{background:var(--s5);box-shadow:inset 0 -3px 0 var(--missc),inset 0 -4px 0 rgba(0,0,0,.55)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--muted);align-items:center}
 .legend i{display:inline-block;width:18px;height:10px;border-radius:3px;vertical-align:middle;margin-right:5px}
 table.tg{border-collapse:collapse;width:100%;font-size:14px}
@@ -139,17 +140,20 @@ summary{cursor:pointer;font:400 18px var(--display)}
 .gonums .chk input{width:18px;height:18px;min-height:0;padding:0;accent-color:var(--accent)}
 .found{flex-direction:row;flex-wrap:wrap;margin-top:0}
 .found:empty,#place-note:empty,#rules-note:empty{display:none}
-table.hours td.miss{box-shadow:inset 0 -4px 0 #e0564a}
+table.hours td.k0,table.hours td.k1{color:var(--si)}table.hours td.k2{color:var(--si2)}table.hours td.kd{color:var(--text)}
+:root[data-night="red"] table.hours td.k0{color:var(--text)}
+table.hours td.go,table.hours td.good{background:var(--s0);color:var(--si)}table.hours td.no,table.hours td.bad{background:var(--s1);color:var(--si2)}
+:root[data-night="red"] table.hours td.go{background:var(--go);color:var(--go-ink)}:root[data-night="red"] table.hours td.no{background:var(--no);color:var(--no-ink)}
+table.hours td.miss{box-shadow:inset 0 -3px 0 var(--missc),inset 0 -4px 0 rgba(0,0,0,.55)}
 /* crosshair: the row and column under the pointer (or the pinned cell) are outlined */
 table.hours td{cursor:crosshair}
 table.hours tr.xr td,table.hours tr.xr th{box-shadow:inset 0 2px 0 var(--accent),inset 0 -2px 0 var(--accent),inset 0 3px 0 rgba(5,8,20,.7),inset 0 -3px 0 rgba(5,8,20,.7)}
 table.hours td.xc,table.hours th.xc{box-shadow:inset 2px 0 0 var(--accent),inset -2px 0 0 var(--accent),inset 3px 0 0 rgba(5,8,20,.7),inset -3px 0 0 rgba(5,8,20,.7)}
-table.hours tr.xr td.miss{box-shadow:inset 0 2px 0 var(--accent),inset 0 -2px 0 var(--accent),inset 0 3px 0 rgba(5,8,20,.7),inset 0 -6px 0 #e0564a}
-table.hours td.xc.miss{box-shadow:inset 2px 0 0 var(--accent),inset -2px 0 0 var(--accent),inset 3px 0 0 rgba(5,8,20,.7),inset -3px 0 0 rgba(5,8,20,.7),inset 0 -4px 0 #e0564a}
+table.hours tr.xr td.miss{box-shadow:inset 0 2px 0 var(--accent),inset 0 -2px 0 var(--accent),inset 0 3px 0 rgba(5,8,20,.7),inset 0 -5px 0 var(--missc)}
+table.hours td.xc.miss{box-shadow:inset 2px 0 0 var(--accent),inset -2px 0 0 var(--accent),inset 3px 0 0 rgba(5,8,20,.7),inset -3px 0 0 rgba(5,8,20,.7),inset 0 -3px 0 var(--missc)}
 table.hours tr.xr td.xc,table.hours tr.xr td.xc.miss{box-shadow:inset 0 0 0 2.5px var(--accent),inset 0 0 0 4px rgba(5,8,20,.7);font-weight:700}
 table.hours tr.hd th.xc{background:var(--panel)}
 table.hours tr.xr th.r,table.hours tr.xr th.r .key,table.hours tr.hd th.xc{color:var(--accent)}
-:root[data-night="red"] table.hours td.miss{box-shadow:inset 0 -4px 0 #e23a26}
 .key .sm{display:none}
 /* Narrow screens (phones): everything smaller and tighter, so more fits on one screen. */
 @media (max-width:700px){
@@ -200,7 +204,7 @@ table.hours tr.xr th.r,table.hours tr.xr th.r .key,table.hours tr.hd th.xc{color
 <header class="top">
   <div>
     <h1>Astro weather</h1>
-    <p><span id="loc-line"></span> · v2.4 web · times are 24-hour, local to the place</p>
+    <p><span id="loc-line"></span> · v2.5 web · times are 24-hour, local to the place</p>
   </div>
   <div class="top-actions">
     <span class="sizer" role="group" aria-label="Size of everything on the page"><button type="button" class="btn" id="size-down" aria-label="Make everything smaller">A−</button><span id="size-val" aria-live="polite">80%</span><button type="button" class="btn" id="size-up" aria-label="Make everything bigger">A+</button></span>
@@ -239,7 +243,8 @@ table.hours tr.xr th.r,table.hours tr.xr th.r .key,table.hours tr.hd th.xc{color
     <div class="f"><label for="r-dark">Fully dark means the Sun is</label><select id="r-dark"><option value="-18">18° under the horizon</option><option value="-12">12° under the horizon</option></select></div>
     <div class="f"><label for="r-moonBelow">Ignore the Moon while it is lower than (°)</label><input id="r-moonBelow" type="number" min="-5" max="90" step="1"></div>
   </div>
-  <div class="actions" style="margin-top:0"><button class="btn" id="btn-rules-reset" type="button">Back to my starting numbers</button><span class="muted" id="rules-note"></span></div>
+  <div class="actions" style="margin-top:0"><button type="button" class="btn" id="btn-rules-keep">Save these as my starting numbers</button>
+    <button class="btn" id="btn-rules-reset" type="button">Back to my starting numbers</button><span class="muted" id="rules-note"></span></div>
 </section>
 <div class="status" id="status" role="status">Getting the forecast…</div>
 
@@ -254,11 +259,11 @@ table.hours tr.xr th.r,table.hours tr.xr th.r .key,table.hours tr.hd th.xc{color
   <dl class="facts" id="d-facts"></dl>
   <div class="gridwrap"><table class="hours" id="grid"></table></div>
   <div class="legend">
-    <span><i style="background:var(--go)"></i>Go</span><span><i style="background:var(--no)"></i>Misses one of your Go numbers</span>
-    <span><i style="background:var(--clear);outline:1px solid var(--line)"></i>Clear sky</span><span><i style="background:var(--cloud)"></i>Cloud</span>
+    <span><i class="ramp"></i>Best to worst</span><span><b>*</b> fine with a dew heater running</span>
+    <span><i class="missk"></i>White line: misses your Go number</span>
     <span>Point at a number for a crosshair along its row and hour. Click or tap the number to keep the crosshair there; click it again to let go.</span>
     <span>Hover over a row name, or tap it, for what it means and how to use it.</span>
-    <span>Sun height is green while it is fully dark and red when it is not. Hours without a rating are not fully dark. Seeing and transparency are estimates on their own color scale, explained at the bottom.</span>
+    <span>Sun height is green while it is fully dark and red when it is not. Dimmed hours are not fully dark, so they get no rating. Seeing and transparency are estimates, explained at the bottom.</span>
   </div>
 </section>
 
@@ -300,30 +305,30 @@ var MODELS = [['gfs_seamless','GFS / HRRR'],['ecmwf_ifs025','ECMWF'],['gem_seaml
 /* The key: what each row of the hour grid is, and how to use it. */
 var KEY = {
   'Hour': ['The hour of the night at this place, on a 24-hour clock.', 'Dimmed hours are not fully dark yet, so they get no rating.'],
-  'Rating': ['GO when the hour is fully dark and every Go number you filled in is met. NO when at least one is missed.', 'Hover over a NO to see which numbers it missed. A red cell further down the same column shows the same thing.'],
-  'Cloud used for rating %': ['The one cloud number that is checked against your Cloud Go number. It comes from the five models below, by the method picked in “Cloud number to use” (the average, unless you change it).', 'This is the row that decides Go or No for cloud. If the five models below disagree a lot, trust it less.'],
-  'GFS / HRRR %': ['Two American models from NOAA. HRRR is a fine 2-mile grid that is rerun every hour but only reaches about two days ahead. GFS is a coarser 8-mile global model that reaches 16 days. This row uses HRRR for the near hours and GFS after that.', 'The best row for tonight and tomorrow night, when HRRR is in play. Past two days it is GFS alone, which is fair on big weather systems and weak on patchy cloud.'],
-  'ECMWF %': ['The European Centre’s global model, on a grid of about 15 miles, rerun every 6 hours and reaching 15 days.', 'Generally the most accurate model three to seven nights out. Lean on it for planning later in the week. Its grid is coarse, so it can miss small local cloud.'],
-  'GEM (Canada) %': ['Canada’s weather model: a 6-mile North America model for the first three and a half days, then a 9-mile global model out to 10 days. It is the model behind Astrospheric’s cloud forecast and the Clear Sky Chart.', 'The astronomer’s usual standby for the next two or three nights. If GEM says clear and the others agree, the night is a good bet. If it stands alone, be careful.'],
-  'ICON %': ['The German weather service’s global model, on a grid of about 7 miles, reaching seven and a half days.', 'An independent second opinion. It is most useful as a tie-breaker when the American and European rows disagree.'],
-  'NBM blend %': ['NOAA’s National Blend of Models. It is not one model but a weighted mix of many, corrected against past errors, on a 1.5-mile grid. National Weather Service forecasts start from it.', 'A steady middle-of-the-road number. It smooths out the extremes of the single models, so it can miss a short clear gap.'],
-  'Low cloud %': ['Cloud from the ground up to about 10,000 feet, fog included. From GFS / HRRR.', 'The worst kind. Low cloud is thick and blocks everything, and any real amount ends the night.'],
-  'Middle cloud %': ['Cloud between about 10,000 and 26,000 feet. From GFS / HRRR.', 'Usually thick enough to block stars. Treat it like low cloud.'],
-  'High cloud %': ['Thin, icy cloud above about 26,000 feet (cirrus). From GFS / HRRR.', 'Stars still show through it, so the night can look clear. It dims faint nebulas and galaxies, puts halos on bright stars and can spoil guiding. Bright clusters and planets tolerate some of it.'],
-  'Rain chance %': ['The chance of measurable rain or snow in that hour.', 'Anything above your Go number means gear at risk. Watch the hours after your session too, if the scope stays out.'],
-  'Temperature °F': ['Air temperature about 6 feet off the ground.', 'Cold drains batteries and stiffens cables and grease. A falling temperature also shifts focus, so refocus as the night cools.'],
-  'Dew point °F': ['The temperature the air must cool to before water condenses out of it.', 'On its own it means little. Compare it with the temperature: the row below does that for you.'],
-  'Gap to dew point °F': ['Temperature minus dew point.', 'The dew warning. At 4°F or less (amber) the corrector plate on your telescope will fog, so run a dew heater or shield. Below freezing the same gap means frost.'],
-  'Humidity %': ['How close the air is to holding all the water it can. 100% is fog.', 'High humidity means dew on the optics and hazier, brighter sky. It is the same story as the gap to dew point, told another way.'],
-  'Wind mph': ['Steady wind speed about 30 feet off the ground.', 'At your long focal length, wind shakes the scope and smears stars. Under 10 mph is comfortable, and a windbreak buys you a little more.'],
-  'Gusts mph': ['The strongest short burst of wind expected in that hour.', 'Gusts ruin single frames even when the steady wind is fine. If gusts are high, shoot shorter exposures and expect to throw some away.'],
-  'Visibility miles': ['How far you could see along the ground. Shown up to 99 miles.', 'A low number means fog or thick haze near the ground. It says nothing about cloud overhead.'],
-  'Jet stream mph': ['Wind speed about 34,000 feet up, where the jet stream flows.', 'A fast jet overhead churns the air and makes stars boil. It is the main thing behind the Seeing row. Under 50 mph is good, and over 120 is bad.'],
-  'Seeing (estimate)': ['How steady the air is, which sets how sharp stars and fine detail come out. This is estimated from the jet stream speed, not measured.', 'It matters most for planets, the Moon and small targets such as planetary nebulas. Big faint nebulas care much less. Compare it with the Seeing row on the 7Timer chart below.'],
-  'Transparency (estimate)': ['How clear the air is, which sets how well faint things show. This is estimated from forecast haze, smoke and dust and from the water vapor overhead.', 'It matters most for faint galaxies and nebulas. Bright clusters and planets do fine on a poor night. Compare it with the Transparency row on the 7Timer chart below.'],
+  'Rating': ['GO when the hour is fully dark and every Go number you filled in is met. NO when at least one is missed.', 'Hover over a NO to see which numbers it missed. A white line under a number further down the same column shows the same thing.'],
+  'Cloud used for rating %': ['The one cloud number that is checked against your Cloud Go number. It comes from the five models below, by the method picked in “Cloud number to use” (the average, unless you change it).', 'This is the row that decides Go or No for cloud. If the five models below disagree a lot, trust it less.', 'Full green at 0%, light green at 10%, yellow at 25%, full red at 60% and up.'],
+  'GFS / HRRR %': ['Two American models from NOAA. HRRR is a fine 2-mile grid that is rerun every hour but only reaches about two days ahead. GFS is a coarser 8-mile global model that reaches 16 days. This row uses HRRR for the near hours and GFS after that.', 'The best row for tonight and tomorrow night, when HRRR is in play. Past two days it is GFS alone, which is fair on big weather systems and weak on patchy cloud.', 'Full green at 0%, light green at 10%, yellow at 25%, full red at 60% and up.'],
+  'ECMWF %': ['The European Centre’s global model, on a grid of about 15 miles, rerun every 6 hours and reaching 15 days.', 'Generally the most accurate model three to seven nights out. Lean on it for planning later in the week. Its grid is coarse, so it can miss small local cloud.', 'Full green at 0%, light green at 10%, yellow at 25%, full red at 60% and up.'],
+  'GEM (Canada) %': ['Canada’s weather model: a 6-mile North America model for the first three and a half days, then a 9-mile global model out to 10 days. It is the model behind Astrospheric’s cloud forecast and the Clear Sky Chart.', 'The astronomer’s usual standby for the next two or three nights. If GEM says clear and the others agree, the night is a good bet. If it stands alone, be careful.', 'Full green at 0%, light green at 10%, yellow at 25%, full red at 60% and up.'],
+  'ICON %': ['The German weather service’s global model, on a grid of about 7 miles, reaching seven and a half days.', 'An independent second opinion. It is most useful as a tie-breaker when the American and European rows disagree.', 'Full green at 0%, light green at 10%, yellow at 25%, full red at 60% and up.'],
+  'NBM blend %': ['NOAA’s National Blend of Models. It is not one model but a weighted mix of many, corrected against past errors, on a 1.5-mile grid. National Weather Service forecasts start from it.', 'A steady middle-of-the-road number. It smooths out the extremes of the single models, so it can miss a short clear gap.', 'Full green at 0%, light green at 10%, yellow at 25%, full red at 60% and up.'],
+  'Low cloud %': ['Cloud from the ground up to about 10,000 feet, fog included. From GFS / HRRR.', 'The worst kind. Low cloud is thick and blocks everything, and any real amount ends the night.', 'Full green at 0%, light green at 10%, yellow at 25%, full red at 60% and up.'],
+  'Middle cloud %': ['Cloud between about 10,000 and 26,000 feet. From GFS / HRRR.', 'Usually thick enough to block stars. Treat it like low cloud.', 'Full green at 0%, light green at 10%, yellow at 25%, full red at 60% and up.'],
+  'High cloud %': ['Thin, icy cloud above about 26,000 feet (cirrus). From GFS / HRRR.', 'Stars still show through it, so the night can look clear. It dims faint nebulas and galaxies, puts halos on bright stars and can spoil guiding. Bright clusters and planets tolerate some of it.', 'Full green at 0%, light green at 10%, yellow at 25%, full red at 60% and up.'],
+  'Rain chance %': ['The chance of measurable rain or snow in that hour.', 'Anything above your Go number means gear at risk. Watch the hours after your session too, if the scope stays out.', 'Full green at 0%, yellow-green at 10%, orange at 30%, full red at 50% and up.'],
+  'Temperature °F': ['Air temperature about 6 feet off the ground.', 'Cold drains batteries and stiffens cables and grease. A falling temperature also shifts focus, so refocus as the night cools.', 'Full green at 40°F and up, yellow at 15°F, full red at 0°F. This is about batteries, cables and you, not picture quality.'],
+  'Dew point °F': ['The temperature the air must cool to before water condenses out of it.', 'On its own it means little. Compare it with the temperature: the row below does that for you.', 'None. The gap to dew point below is the one that is shaded.'],
+  'Gap to dew point °F': ['Temperature minus dew point.', 'The dew warning. The corrector plate on your telescope cools below the air, so it can fog while the gap is still a few degrees. Below freezing the same gap means frost.', 'Full green at 12°F and up. From 6 down to 2°F it stays green with a *, meaning fine with a dew heater running. Under 2°F, or with humidity over 95%, a heater may not keep up and it goes red.'],
+  'Humidity %': ['How close the air is to holding all the water it can. 100% is fog.', 'High humidity means dew on the optics and hazier, brighter sky. It is the same story as the gap to dew point, told another way.', 'Full green up to 60%. From 76 to 95% it stays green with a *, meaning fine with a dew heater running. Over 95%, or with the dew gap under 2°F, it goes red.'],
+  'Wind mph': ['Steady wind speed about 30 feet off the ground.', 'At your long focal length, wind shakes the scope and smears stars. Under 10 mph is comfortable, and a windbreak buys you a little more.', 'Nearly full green up to 5 mph, yellow at 10, full red at 18 and up.'],
+  'Gusts mph': ['The strongest short burst of wind expected in that hour.', 'Gusts ruin single frames even when the steady wind is fine. If gusts are high, shoot shorter exposures and expect to throw some away.', 'Nearly full green up to 10 mph, yellow at 15, full red at 25 and up.'],
+  'Visibility miles': ['How far you could see along the ground. Shown up to 99 miles.', 'A low number means fog or thick haze near the ground. It says nothing about cloud overhead.', 'Full green at 15 miles and up, yellow at 6, full red at 2 or less.'],
+  'Jet stream mph': ['Wind speed about 34,000 feet up, where the jet stream flows.', 'A fast jet overhead churns the air and makes stars boil. It is the main thing behind the Seeing row. Under 50 mph is good, and over 120 is bad.', 'Nearly full green up to 50 mph, yellow near 95, full red at 140 and up.'],
+  'Seeing (estimate)': ['How steady the air is, which sets how sharp stars and fine detail come out. This is estimated from the jet stream speed, not measured.', 'It matters most for planets, the Moon and small targets such as planetary nebulas. Big faint nebulas care much less. Compare it with the Seeing row on the 7Timer chart below.', 'The same as the jet stream row.'],
+  'Transparency (estimate)': ['How clear the air is, which sets how well faint things show. This is estimated from forecast haze, smoke and dust and from the water vapor overhead.', 'It matters most for faint galaxies and nebulas. Bright clusters and planets do fine on a poor night. Compare it with the Transparency row on the 7Timer chart below.', 'Green for Excellent and Good, yellow for Fair, red for Poor.'],
   'Sun height °': ['How far the Sun is above or below the horizon at that hour. A minus number is below.', 'Green is astronomical darkness: the Sun is 18° or more below the horizon. Red is any hour outside that, after astronomical sunrise or before darkness begins in the evening. If you change “Fully dark means the Sun is”, this row follows it.'],
-  'Moon lit %': ['How much of the Moon’s face is lit. 0% is new Moon and 100% is full.', 'A bright Moon washes out faint targets. It only counts against a Go while the Moon is above the height in your “Ignore the Moon” box.'],
-  'Moon height °': ['How high the Moon is above the horizon. “down” means it has set or not yet risen.', 'Hours with the Moon down are the darkest. A low Moon does far less harm than a high one.']
+  'Moon lit %': ['How much of the Moon’s face is lit. 0% is new Moon and 100% is full.', 'A bright Moon washes out faint targets. It only counts against a Go while the Moon is above the height in your “Ignore the Moon” box.', 'Full green whenever the Moon is down or under your “Ignore the Moon” height. While it is up: nearly full green to 10% lit, yellow near 45%, full red at 80% and up.'],
+  'Moon height °': ['How high the Moon is above the horizon. “down” means it has set or not yet risen.', 'Hours with the Moon down are the darkest. A low Moon does far less harm than a high one.', 'Full green when the Moon is down. It moves toward red as the Moon climbs, but never further than how brightly lit the Moon is.']
 };
 var ROWSHORT = {'Cloud used for rating %': 'Cloud used %', 'GFS / HRRR %': 'GFS/HRRR %', 'GEM (Canada) %': 'GEM %', 'NBM blend %': 'NBM %', 'Middle cloud %': 'Mid cloud %', 'Rain chance %': 'Rain %', 'Temperature °F': 'Temp °F', 'Dew point °F': 'Dew pt °F', 'Gap to dew point °F': 'Dew gap °F', 'Visibility miles': 'Vis mi', 'Jet stream mph': 'Jet mph', 'Seeing (estimate)': 'Seeing', 'Transparency (estimate)': 'Transp.', 'Sun height °': 'Sun ht °', 'Moon height °': 'Moon ht °'};
 var SHORT = {'Gap to dew point': 'Dew\u00a0gap', 'Rain chance': 'Rain', 'Visibility': 'Vis', 'Temperature': 'Temp', 'Jet stream': 'Jet', 'Humidity': 'Humid'};
@@ -529,8 +534,30 @@ function compute(){
 }
 
 /* ---------- draw ---------- */
-function mix(p){ p = Math.max(0, Math.min(100, p)); return 'color-mix(in srgb,var(--cloud) ' + Math.round(p) + '%,var(--clear))'; }
-function cloudCell(v, miss){ if (v == null) return '<td class="tw">–</td>'; return '<td' + (miss ? ' class="miss"' : '') + ' style="background:' + mix(v) + ';color:' + (v >= 55 ? 'var(--cloud-ink)' : 'var(--text)') + '">' + Math.round(v) + '</td>'; }
+/* Shading: each condition's value is turned into 0 (best, full green) to 1 (worst, full red) along these points. */
+var SCALE = {
+  cloud: [[0,0],[10,.15],[25,.5],[60,1]], rain: [[0,0],[10,.35],[30,.75],[50,1]],
+  humid: [[60,0],[75,.2],[85,.5],[100,1]], dewGap: [[0,1],[5,.5],[7,.2],[12,0]],
+  wind: [[0,0],[5,.1],[10,.5],[18,1]], gust: [[5,0],[10,.1],[15,.5],[25,1]],
+  moon: [[0,0],[10,.1],[50,.55],[80,1]], jet: [[30,0],[50,.1],[100,.55],[140,1]],
+  vis: [[2,1],[6,.5],[10,.1],[15,0]], temp: [[0,1],[15,.5],[32,.1],[40,0]]
+};
+function shade(k, v){
+  var s = SCALE[k], i; if (v == null) return null;
+  if (v <= s[0][0]) return s[0][1];
+  for (i = 1; i < s.length; i++) if (v <= s[i][0]) return s[i-1][1] + (s[i][1] - s[i-1][1]) * (v - s[i-1][0]) / (s[i][0] - s[i-1][0]);
+  return s[s.length-1][1];
+}
+function tint(b){ return b < .5 ? 'color-mix(in srgb,var(--s5) ' + Math.round(b * 200) + '%,var(--s0))' : 'color-mix(in srgb,var(--s1) ' + Math.round((b - .5) * 200) + '%,var(--s5))'; }
+/* one shaded cell; hours that are not fully dark are dimmed */
+function shadeCell(txt, b, x, miss, title){
+  if (b == null) return '<td class="tw">–</td>';
+  return '<td class="' + (x.dark ? (b < .2 ? 'k0' : b < .85 ? 'k1' : 'k2') : 'kd') + (miss ? ' miss' : '') + '"' + (title ? ' title="' + title + '"' : '') + ' style="background:' + (x.dark ? tint(b) : 'color-mix(in srgb,' + tint(b) + ' 38%,var(--panel-2))') + '">' + txt + '</td>';
+}
+/* A dew heater is needed when the air is damp, and can cope until the air is nearly saturated. */
+function heaterFixes(x){ return x.RH != null && x.spread != null && Math.round(x.RH) <= 95 && Math.round(x.spread) >= 2; }
+function needsHeater(k, v){ return k === 'humid' ? v > 75 : k === 'dewGap' ? v < 7 : false; }
+function moonOut(x){ return rules.moonBelow == null || x.moonAlt >= rules.moonBelow; }
 var WORD = {go: 'GO', no: 'NO GO'};
 function why(N){ return N.block.length ? 'Missed: ' + N.block.join(', ') : N.goHours.length ? 'No ' + rules.run + ' Go hours in a row' : 'No Go hours'; }
 function draw(){
@@ -542,7 +569,7 @@ function draw(){
     var w = N.verdict === 'go' ? hm(N.run.from) + ' to ' + hm(N.run.to) + ', ' + N.run.n + ' Go hours' : why(N);
     var dk = N.darkHours, lo = dk.length ? Math.round(Math.min.apply(null, dk.map(function(x){ return x.T; }))) : null, wi = dk.length ? Math.round(Math.max.apply(null, dk.map(function(x){ return x.wind || 0; }))) : null;
     return '<span class="d">' + esc(dayLabel(N.noon)) + (i === 0 ? ' · tonight' : '') + '</span><span class="pill ' + N.verdict + '">' + WORD[N.verdict] + '</span><span class="w">' + esc(w) + '</span>' +
-      '<span class="strip">' + dk.map(function(x){ return '<i style="background:' + mix(x.cloud == null ? 100 : x.cloud) + '"></i>'; }).join('') + '</span>' +
+      '<span class="strip">' + dk.map(function(x){ return '<i style="background:' + tint(shade('cloud', x.cloud == null ? 100 : x.cloud)) + '"></i>'; }).join('') + '</span>' +
       '<span class="s">Moon ' + N.moon.lit + '%, ' + esc(N.moonText) + (lo != null ? '<br>Low ' + lo + '°F · wind to ' + wi + ' mph' : '') + '</span>';
   });
   /* keep the same buttons so a click made while a Go box is still being edited is not lost */
@@ -570,26 +597,32 @@ function drawDetail(){
   var lab = function(label){ return KEY[label] ? '<button type="button" class="key" data-k="' + esc(label) + '"><span class="lg">' + label + '</span><span class="sm">' + (ROWSHORT[label] || label) + '</span></button>' : label; };
   var H = N.hours, row = function(label, fn, cls){ return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><th class="r" scope="row">' + lab(label) + '</th>' + H.map(fn).join('') + '</tr>'; };
   var num = function(v){ return v == null ? '–' : String(Math.round(v)); };
-  var item = function(k, get, extra){ return function(x){ var c = (x.dark && x.fail[k]) ? 'bad' : (extra ? extra(x) : '') || (x.dark ? '' : 'tw'); return '<td' + (c ? ' class="' + c + '"' : '') + '>' + num(get(x)) + '</td>'; }; };
+  var item = function(k, get){ return function(x){
+    var v = get(x); if (v == null) return '<td class="tw">–</td>';
+    v = Math.round(v); var miss = x.dark && x.fail[k], b = shade(k, v);
+    if (needsHeater(k, v) && heaterFixes(x)) return shadeCell(v + '*', k === 'humid' ? .15 + .2 * (v - 75) / 20 : .15 + .2 * (7 - v) / 5, x, miss, 'Fine with a dew heater running');
+    return shadeCell(v, b, x, miss);
+  }; };
+  var cloudCell = function(v, x, miss){ return v == null ? '<td class="tw">–</td>' : shadeCell(Math.round(v), shade('cloud', Math.round(v)), x, miss); };
   var plain = function(get){ return function(x){ return '<td' + (x.dark ? '' : ' class="tw"') + '>' + num(get(x)) + '</td>'; }; };
   var names = {}; ITEMS.forEach(function(it){ names[it[0]] = it[1]; });
   var html = '<tr class="hd"><th class="r" scope="col">' + lab('Hour') + '</th>' + H.map(function(x){ return '<th scope="col"' + (x.dark ? '' : ' class="tw"') + '>' + hh(x.ts) + '</th>'; }).join('') + '</tr>';
   html += row('Rating', function(x){ return x.r ? '<td class="' + x.r + '" title="' + (x.r === 'go' ? 'Every Go number met' : 'Missed: ' + esc(Object.keys(x.fail).map(function(k){ return names[k]; }).join(', '))) + '">' + (x.r === 'go' ? 'GO' : 'NO') + '</td>' : '<td class="tw">·</td>'; });
-  html += row('Cloud used for rating %', function(x){ return cloudCell(x.cloud, x.dark && x.fail.cloud); });
-  MODELS.forEach(function(m){ html += row(m[1] + ' %', function(x){ return cloudCell(x.c[m[0]]); }); });
-  html += row('Low cloud %', function(x){ return cloudCell(x.low); }) + row('Middle cloud %', function(x){ return cloudCell(x.mid); }) + row('High cloud %', function(x){ return cloudCell(x.high); });
+  html += row('Cloud used for rating %', function(x){ return cloudCell(x.cloud, x, x.dark && x.fail.cloud); });
+  MODELS.forEach(function(m){ html += row(m[1] + ' %', function(x){ return cloudCell(x.c[m[0]], x); }); });
+  html += row('Low cloud %', function(x){ return cloudCell(x.low, x); }) + row('Middle cloud %', function(x){ return cloudCell(x.mid, x); }) + row('High cloud %', function(x){ return cloudCell(x.high, x); });
   html += row('Rain chance %', item('rain', function(x){ return x.pp; }));
   html += row('Temperature °F', item('temp', function(x){ return x.T; })) + row('Dew point °F', plain(function(x){ return x.Td; }));
-  html += row('Gap to dew point °F', item('dewGap', function(x){ return x.spread; }, function(x){ return x.spread != null && x.spread <= 4 ? 'warn' : ''; }));
+  html += row('Gap to dew point °F', item('dewGap', function(x){ return x.spread; }));
   html += row('Humidity %', item('humid', function(x){ return x.RH; })) + row('Wind mph', item('wind', function(x){ return x.wind; })) + row('Gusts mph', item('gust', function(x){ return x.gust; }));
   html += row('Visibility miles', item('vis', function(x){ return x.vis == null ? null : Math.min(x.vis, 99); }));
   html += row('Jet stream mph', item('jet', function(x){ return x.jet; }));
-  html += row('Seeing (estimate)', function(x){ var s = seeing(x.jet); return s ? '<td class="' + s[1] + '">' + s[0] + '</td>' : '<td class="tw">–</td>'; });
-  html += row('Transparency (estimate)', function(x){ var s = transp(x); return s ? '<td class="' + s[1] + '">' + s[0] + '</td>' : '<td class="tw">–</td>'; });
+  html += row('Seeing (estimate)', function(x){ var s = seeing(x.jet); return s ? shadeCell(s[0], shade('jet', x.jet), x) : '<td class="tw">–</td>'; });
+  html += row('Transparency (estimate)', function(x){ var s = transp(x); return s ? shadeCell(s[0], {Exc: 0, Good: .12, Fair: .5, Poor: .9}[s[0]], x) : '<td class="tw">–</td>'; });
   /* cut toward zero, so a red hour never reads as a number that would count as dark */
   html += row('Sun height °', function(x){ return '<td class="' + (x.dark ? 'good' : 'bad') + '">' + String(Math.trunc(x.sun)).replace('-', '\u2212') + '</td>'; });
-  html += row('Moon lit %', item('moon', function(x){ return x.moonLit; }));
-  html += row('Moon height °', function(x){ return '<td' + (x.moonAlt > 0 ? '' : ' class="tw"') + '>' + (x.moonAlt > 0 ? Math.round(x.moonAlt) : 'down') + '</td>'; });
+  html += row('Moon lit %', function(x){ return shadeCell(Math.round(x.moonLit), moonOut(x) ? shade('moon', x.moonLit) : 0, x, x.dark && x.fail.moon); });
+  html += row('Moon height °', function(x){ return shadeCell(x.moonAlt > 0 ? Math.round(x.moonAlt) : 'down', moonOut(x) && x.moonAlt > 0 ? Math.min(shade('moon', x.moonLit), Math.max(0, (x.moonAlt - (rules.moonBelow || 0)) / 45)) : 0, x); });
   hideTip(); $('grid').innerHTML = html; xDraw(xPin);
 }
 function wellLimit(pk){ return pk >= 45 ? 30 : Math.max(10, pk * 2 / 3); }
@@ -678,7 +711,7 @@ function hideTip(){ var tp = $('tip'); if (tipFor){ tipFor.removeAttribute('aria
 function showTip(b, pin){
   var k = KEY[b.getAttribute('data-k')]; if (!k) return;
   var tp = $('tip'), ln = $('tipline'); if (tipFor && tipFor !== b){ tipFor.removeAttribute('aria-describedby'); tipFor.classList.remove('on'); }
-  tp.innerHTML = '<b>' + esc(b.getAttribute('data-k')) + '</b><p>' + esc(k[0]) + '</p><p class="use"><span>How to use it:</span> ' + esc(k[1]) + '</p>';
+  tp.innerHTML = '<b>' + esc(b.getAttribute('data-k')) + '</b><p>' + esc(k[0]) + '</p><p class="use"><span>How to use it:</span> ' + esc(k[1]) + '</p>' + (k[2] ? '<p class="use"><span>Shading:</span> ' + esc(k[2]) + '</p>' : '');
   tp.hidden = false; tipFor = b; tipPinned = !!pin; b.setAttribute('aria-describedby', 'tip');
   b.classList.add('on');
   /* Work in on-screen pixels, then convert, so the box lands in the right place at any page size. */
@@ -789,7 +822,9 @@ function readRules(fill){
 var typeT = null;
 $('gonums').addEventListener('input', function(e){ if (e.target.tagName !== 'INPUT') return; clearTimeout(typeT); typeT = setTimeout(function(){ readRules(false); }, 400); });
 $('gonums').addEventListener('change', function(){ clearTimeout(typeT); readRules(); });
-$('btn-rules-reset').addEventListener('click', function(){ rules = Object.assign({}, RULES0); save('rules3', rules); fillRules(); $('rules-note').textContent = 'Back to your starting numbers.'; compute(); });
+function myStart(){ return Object.assign({}, RULES0, load('start', null) || {}); }
+$('btn-rules-keep').addEventListener('click', function(){ clearTimeout(typeT); readRules(); save('start', rules); $('rules-note').textContent = 'Saved as your starting numbers.'; });
+$('btn-rules-reset').addEventListener('click', function(){ clearTimeout(typeT); rules = myStart(); save('rules3', rules); fillRules(); $('rules-note').textContent = 'Back to your starting numbers.'; compute(); });
 fillRules();
 
 /* location */
